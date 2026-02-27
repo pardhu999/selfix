@@ -607,13 +607,13 @@ export function Dashboard() {
             </div>
           </div>
 
-          {/* Start Repository Processing */}
-          <div className="mt-6">
+          {/* Start Repository Processing — match ZIP button style */}
+          <div className="mt-6 w-full">
             <button
               type="button"
               onClick={() => void handleStartRepositoryProcessing()}
               disabled={repoLoading}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-['Poppins',sans-serif] font-medium text-white text-base transition-opacity hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed bg-[#2563eb]"
+              className="flex w-full items-center justify-center gap-2 py-3 rounded-2xl font-['Poppins',sans-serif] font-semibold text-white text-base md:text-lg shadow-sm transition-opacity hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed bg-[#2563eb]"
             >
               {repoLoading ? (
                 <>

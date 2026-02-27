@@ -235,7 +235,7 @@ export function ZipFileProcessingModule() {
           onClick={() => void handleStart()}
           disabled={loading || !file}
           className="flex w-full items-center justify-center gap-2 py-3 rounded-2xl font-['Poppins',sans-serif] font-semibold text-white text-base shadow-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
-          style={{ background: `${COLOR}99` }}
+          style={{ background: COLOR }}
         >
           <Sparkles size={20} className={loading ? "animate-pulse" : ""} />
           {loading ? "Processing ZIP…" : "Start ZIP Processing"}

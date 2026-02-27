@@ -9,7 +9,7 @@ const getBaseUrl = (): string => {
   } catch {
     // ignore, fall back to default
   }
-  return "http://192.168.100.210:8000";
+  return "http://20.81.84.111";
 };
 
 export const API_BASE_URL = getBaseUrl();
