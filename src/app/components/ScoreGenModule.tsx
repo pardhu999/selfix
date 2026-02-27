@@ -1,0 +1,287 @@
+import React, { useState, useRef } from "react";
+import { Upload, BarChart3, CheckCircle2 } from "lucide-react";
+import { auditTiered, type AuditTieredResponse, type AuditTieredSeverity } from "../../constant/api";
+
+type SeverityLevel = "high" | "medium" | "low";
+
+const SEVERITY_OPTIONS: {
+  id: SeverityLevel;
+  title: string;
+  subtitle: string;
+  description: string;
+}[] = [
+  {
+    id: "high",
+    title: "High",
+    subtitle: "E2E, unit tests, security, performance",
+    description: "Run the most exhaustive checks for critical systems.",
+  },
+  {
+    id: "medium",
+    title: "Medium",
+    subtitle: "Integration tests, security, bugs",
+    description: "Balanced coverage for most repositories and services.",
+  },
+  {
+    id: "low",
+    title: "Low",
+    subtitle: "Basic security scanning",
+    description: "Quick pass to catch obvious issues and smells.",
+  },
+];
+
+export function ScoreGenModule() {
+  const [severity, setSeverity] = useState<SeverityLevel>("medium");
+  const [file, setFile] = useState<File | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<AuditTieredResponse | null>(null);
+
+  const handleBrowse = () => inputRef.current?.click();
+
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    if (f?.name.toLowerCase().endsWith(".zip")) {
+      setFile(f);
+    }
+    e.target.value = "";
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
+    const f = e.dataTransfer.files[0];
+    if (f?.name.toLowerCase().endsWith(".zip")) {
+      setFile(f);
+    }
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = () => setIsDragging(false);
+
+  const handleStart = async () => {
+    if (!file) {
+      setError("Please upload a .zip file first.");
+      return;
+    }
+
+    const sev: AuditTieredSeverity = severity;
+    setError(null);
+    setResult(null);
+    setLoading(true);
+    try {
+      const res = await auditTiered(file, sev);
+      setResult(res);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Score generation failed.";
+      setError(message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="space-y-8">
+      {/* Upload area (top section) */}
+      <div className="bg-white border border-gray-100 rounded-xl p-6">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="w-10 h-10 rounded-xl bg-[#0f7c41]/10 flex items-center justify-center text-[#0f7c41]">
+            <BarChart3 size={22} />
+          </div>
+          <div>
+            <h2 className="font-['Poppins',sans-serif] font-semibold text-[#0f1629] text-lg">
+              Score Generator
+            </h2>
+            <p className="text-[#64748b] text-sm font-['Inter',sans-serif]">
+              Drop analysis artifacts and choose a severity level to generate scores.
+            </p>
+          </div>
+        </div>
+
+        <div
+          onClick={handleBrowse}
+          onDrop={handleDrop}
+          onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
+          className={`border-2 border-dashed rounded-2xl py-10 px-4 flex flex-col items-center justify-center text-center cursor-pointer transition-colors ${
+            isDragging
+              ? "border-[#0f7c41] bg-[#0f7c41]/5"
+              : "border-gray-200 bg-slate-50/60 hover:border-[#0f7c41]/50 hover:bg-gray-50"
+          }`}
+        >
+          <input
+            ref={inputRef}
+            type="file"
+            accept=".zip"
+            onChange={handleFileSelect}
+            className="hidden"
+          />
+          <div className="w-14 h-14 rounded-full bg-[#0f7c41]/10 flex items-center justify-center text-[#0f7c41] mb-4">
+            <Upload size={28} />
+          </div>
+          <p className="font-['Inter',sans-serif] text-sm text-[#0f1629] mb-1">
+            {file ? (
+              <span className="font-semibold break-all">{file.name}</span>
+            ) : (
+              <>
+                Drop your <span className="font-semibold">.zip</span> file here
+              </>
+            )}
+          </p>
+          <p className="font-['Inter',sans-serif] text-sm text-[#2563eb] mb-2 cursor-pointer">
+            or browse to select
+          </p>
+          <p className="font-['Inter',sans-serif] text-xs text-[#94a3b8]">
+            Supports .zip up to 100 MB
+          </p>
+        </div>
+
+        <div className="mt-4 flex justify-end">
+          <button
+            type="button"
+            onClick={() => void handleStart()}
+            disabled={loading || !file}
+            className="px-5 py-2.5 rounded-xl font-['Poppins',sans-serif] font-medium text-white text-sm shadow-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+            style={{ background: "#0891b2" }}
+          >
+            {loading ? "Generating scores…" : "Generate Scores"}
+          </button>
+        </div>
+
+        {error && (
+          <p className="mt-2 text-sm text-red-600 font-['Inter',sans-serif]">
+            {error}
+          </p>
+        )}
+
+        {result && !error && result.results && (
+          <div className="mt-4 grid gap-4 md:grid-cols-3 text-sm font-['Inter',sans-serif]">
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
+              <p className="text-xs uppercase tracking-wide text-slate-500 mb-1">
+                Quality Score
+              </p>
+              <p className="text-2xl font-semibold text-slate-900">
+                {result.results.quality_score.toFixed(1)}
+                <span className="ml-1 text-xs text-slate-500">/ 100</span>
+              </p>
+              <p className="mt-1 text-xs text-slate-600">
+                {result.results.quality_level} · {result.results.production_readiness}
+              </p>
+            </div>
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
+              <p className="text-xs uppercase tracking-wide text-slate-500 mb-1">
+                Audit Metrics
+              </p>
+              <ul className="space-y-1 text-xs text-slate-700">
+                <li>Readability: <span className="font-mono">{result.results.audit_metrics.readability}</span></li>
+                <li>Maintainability: <span className="font-mono">{result.results.audit_metrics.maintainability}</span></li>
+                <li>Security: <span className="font-mono">{result.results.audit_metrics.security}</span></li>
+              </ul>
+            </div>
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
+              <p className="text-xs uppercase tracking-wide text-slate-500 mb-1">
+                Testing Applied
+              </p>
+              <ul className="space-y-1 text-xs text-slate-700">
+                {result.results.testing_applied.map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+              </ul>
+              <p className="mt-2 text-xs text-slate-600">
+                Issues: <span className="font-mono">{result.results.test_results.total_issues ?? 0}</span> ·
+                Security: <span className="font-mono">{result.results.test_results.security_issues ?? 0}</span>
+              </p>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Severity level list (High / Medium / Low) */}
+      <div className="bg-white border border-gray-100 rounded-xl p-6">
+        <h3 className="font-['Poppins',sans-serif] font-semibold text-[#0f1629] text-base mb-1 flex items-center gap-2">
+          <div className="w-7 h-7 rounded-full bg-[#0f7c41]/10 flex items-center justify-center text-[#0f7c41]">
+            <CheckCircle2 size={16} />
+          </div>
+          Severity Level
+        </h3>
+        <p className="text-[#64748b] text-sm font-['Inter',sans-serif] mb-4">
+          Pick how deep and strict the score generation should be.
+        </p>
+
+        <div className="space-y-3">
+          {SEVERITY_OPTIONS.map((opt) => {
+            const isActive = severity === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setSeverity(opt.id)}
+                className={`w-full flex items-center gap-4 px-5 py-4 rounded-2xl border transition-colors cursor-pointer ${
+                  isActive
+                    ? "border-[#0891b2] bg-[#0891b2] text-white"
+                    : "border-gray-200 bg-white hover:border-[#0891b2]/70"
+                }`}
+              >
+                <div
+                  className={`w-9 h-9 rounded-full flex items-center justify-center border ${
+                    isActive
+                      ? "border-white/60 bg-white/10"
+                      : "border-[#dbeafe] bg-[#eff6ff]"
+                  }`}
+                >
+                  <span
+                    className={`inline-block w-2.5 h-2.5 rounded-full ${
+                      isActive ? "bg-white" : "bg-[#0891b2]"
+                    }`}
+                  />
+                </div>
+
+                <div className="flex-1 text-left">
+                  <p
+                    className={`font-['Poppins',sans-serif] text-sm font-semibold ${
+                      isActive ? "text-white" : "text-[#0f1629]"
+                    }`}
+                  >
+                    {opt.title}
+                  </p>
+                  <p
+                    className={`font-['Inter',sans-serif] text-xs mb-0.5 ${
+                      isActive ? "text-white/80" : "text-[#64748b]"
+                    }`}
+                  >
+                    {opt.subtitle}
+                  </p>
+                  <p
+                    className={`font-['Inter',sans-serif] text-xs ${
+                      isActive ? "text-white/80" : "text-[#94a3b8]"
+                    }`}
+                  >
+                    {opt.description}
+                  </p>
+                </div>
+
+                <div
+                  className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
+                    isActive
+                      ? "border-white bg-white/10"
+                      : "border-[#cbd5f5] bg-white"
+                  }`}
+                >
+                  {isActive && (
+                    <span className="w-2 h-2 rounded-full bg-[#0891b2]" />
+                  )}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}

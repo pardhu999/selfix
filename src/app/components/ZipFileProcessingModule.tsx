@@ -1,0 +1,334 @@
+import React, { useState, useRef, useEffect } from "react";
+import { Wrench, Upload, Zap, Activity, Target, Sparkles, Check, CheckCircle2 } from "lucide-react";
+import { zipProcess, type ZipProcessResponse, type ZipProcessParams } from "../../constant/api";
+
+const COLOR = "#0f7c41";
+
+const processingLevels = [
+  {
+    id: "low" as const,
+    title: "Low",
+    icon: Zap,
+    description: "Fast processing with essential fixes only",
+    features: "Critical bug fixes, basic formatting, quick security scan",
+    time: "5-10 minutes",
+  },
+  {
+    id: "medium" as const,
+    title: "Medium",
+    icon: Activity,
+    description: "Balanced processing with standard fixes and organization",
+    features: "Code fixes, structure organization, security checks, basic optimizations",
+    time: "10-18 minutes",
+  },
+  {
+    id: "high" as const,
+    title: "High",
+    icon: Target,
+    description: "Comprehensive deep analysis with maximum fixes and optimizations",
+    features: "Advanced refactoring, performance optimization, full security audit, architecture improvements",
+    time: "20-30 minutes",
+  },
+];
+
+const PROCESSING_STEPS = [
+  "Extract archive",
+  "Analyze code",
+  "Apply fixes",
+  "Organize structure",
+  "Generate report",
+];
+
+export function ZipFileProcessingModule() {
+  const [processingLevel, setProcessingLevel] = useState<"low" | "medium" | "high">("medium");
+  const [file, setFile] = useState<File | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<ZipProcessResponse | null>(null);
+  const [stepIndex, setStepIndex] = useState(0);
+  const [progress, setProgress] = useState(0);
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
+    const f = e.dataTransfer.files[0];
+    if (f?.name.toLowerCase().endsWith(".zip")) setFile(f);
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = () => setIsDragging(false);
+
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    if (f?.name.toLowerCase().endsWith(".zip")) setFile(f);
+    e.target.value = "";
+  };
+
+  const handleBrowse = () => inputRef.current?.click();
+
+  const handleStart = async () => {
+    if (!file) {
+      setError("Please upload a .zip file first.");
+      return;
+    }
+
+    const params: ZipProcessParams = {
+      auto_fix: true,
+      organize: true,
+      include_audit: true,
+      audit_severity:
+        processingLevel === "high" ? "high" : processingLevel === "low" ? "low" : "medium",
+    };
+
+    setError(null);
+    setResult(null);
+    setStepIndex(0);
+    setProgress(5);
+    setLoading(true);
+    try {
+      const res = await zipProcess(file, params);
+      setResult(res);
+      setProgress(100);
+      setStepIndex(PROCESSING_STEPS.length - 1);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "ZIP processing failed.";
+      setError(message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!loading) return;
+
+    const id = window.setInterval(() => {
+      setStepIndex((prev) => {
+        if (prev >= PROCESSING_STEPS.length - 1) return prev;
+        return prev + 1;
+      });
+      setProgress((prev) => {
+        if (prev >= 90) return prev;
+        return prev + 10;
+      });
+    }, 1200);
+
+    return () => window.clearInterval(id);
+  }, [loading]);
+
+  return (
+    <div className="space-y-8">
+      {/* ZIP File Upload */}
+      <div className="bg-white border border-gray-100 rounded-xl p-6">
+        <h2 className="font-['Poppins',sans-serif] font-semibold text-[#0f1629] text-lg mb-1">
+          ZIP File Upload
+        </h2>
+        <p className="text-[#64748b] text-sm font-['Inter',sans-serif] mb-6">
+          Upload a ZIP archive to auto fix, organize, and audit your code
+        </p>
+
+        <div
+          onDrop={handleDrop}
+          onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
+          onClick={handleBrowse}
+          className={`
+            border-2 border-dashed rounded-xl p-10 flex flex-col items-center justify-center cursor-pointer transition-colors
+            ${isDragging ? "border-[#0f7c41] bg-[#0f7c41]/5" : "border-gray-200 hover:border-[#0f7c41]/50 hover:bg-gray-50/50"}
+            ${file ? "bg-[#0f7c41]/5 border-[#0f7c41]/40" : ""}
+          `}
+        >
+          <input
+            ref={inputRef}
+            type="file"
+            accept=".zip"
+            onChange={handleFileSelect}
+            className="hidden"
+          />
+          <div
+            className="w-14 h-14 rounded-xl flex items-center justify-center mb-4"
+            style={{ background: `${COLOR}18`, color: COLOR }}
+          >
+            <Upload size={28} strokeWidth={2} />
+          </div>
+          <p className="font-['Inter',sans-serif] text-[#0f1629] text-base font-medium mb-1">
+            {file ? file.name : "Drop your ZIP file here, or click to browse"}
+          </p>
+          <p className="text-[#64748b] text-sm font-['Inter',sans-serif] mb-6">
+            Supports .zip archives up to 500MB
+          </p>
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); handleBrowse(); }}
+            className="px-5 py-2.5 rounded-xl font-['Poppins',sans-serif] font-medium text-white text-sm transition-colors hover:opacity-90"
+            style={{ background: COLOR }}
+          >
+            Select File
+          </button>
+        </div>
+      </div>
+
+      {/* Processing Level */}
+      <div>
+        <h2 className="font-['Poppins',sans-serif] font-semibold text-[#0f1629] text-lg mb-2">
+          Processing Level
+        </h2>
+        <p className="text-[#64748b] text-sm mb-4 font-['Inter',sans-serif]">
+          Select the depth and comprehensiveness of code analysis and fixes
+        </p>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {processingLevels.map((opt) => {
+            const Icon = opt.icon;
+            const isSelected = processingLevel === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setProcessingLevel(opt.id)}
+                className={`text-left p-5 rounded-xl border-2 transition-all bg-white ${
+                  isSelected
+                    ? "border-[#2563eb] bg-[#2563eb]/5"
+                    : "border-gray-200 hover:border-gray-300"
+                }`}
+              >
+                <div
+                  className={`w-10 h-10 rounded-lg flex items-center justify-center mb-3 ${
+                    isSelected ? "bg-[#2563eb]/15 text-[#2563eb]" : "bg-gray-100 text-[#94a3b8]"
+                  }`}
+                >
+                  <Icon size={20} />
+                </div>
+                <span className="font-['Poppins',sans-serif] font-medium text-[#0f1629] block mb-1.5">
+                  {opt.title}
+                </span>
+                <span className="font-['Inter',sans-serif] text-sm text-[#64748b] block mb-1">
+                  {opt.description}
+                </span>
+                <span className="font-['Inter',sans-serif] text-xs text-[#94a3b8]">
+                  {opt.time}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Selected Level Features */}
+      <div className="bg-gradient-to-br from-blue-50/60 to-indigo-50/30 border border-blue-100/60 rounded-xl p-5">
+        <p className="text-[11px] uppercase tracking-wider text-[#3b82f6] font-['Inter',sans-serif] font-semibold mb-2">
+          Selected Level Features
+        </p>
+        <p className="font-['Inter',sans-serif] text-[#0f1629] text-sm">
+          {processingLevels.find((l) => l.id === processingLevel)?.features}
+        </p>
+      </div>
+
+      {/* Start ZIP Processing — full-width bar style (second screenshot) */}
+      <div className="w-full">
+        <button
+          type="button"
+          onClick={() => void handleStart()}
+          disabled={loading || !file}
+          className="flex w-full items-center justify-center gap-2 py-3 rounded-2xl font-['Poppins',sans-serif] font-semibold text-white text-base shadow-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+          style={{ background: `${COLOR}99` }}
+        >
+          <Sparkles size={20} className={loading ? "animate-pulse" : ""} />
+          {loading ? "Processing ZIP…" : "Start ZIP Processing"}
+        </button>
+        {error && (
+          <p className="mt-3 text-sm text-red-600 font-['Inter',sans-serif]">
+            {error}
+          </p>
+        )}
+        {result && !error && (
+          <div className="mt-4 rounded-xl border border-emerald-100 bg-emerald-50/80 px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <div className="mt-0.5 flex h-8 w-8 items-center justify-center rounded-full bg-emerald-500 text-white">
+                <CheckCircle2 size={18} />
+              </div>
+              <div className="text-sm font-['Inter',sans-serif]">
+                <p className="font-semibold text-emerald-900">
+                  {result.message}
+                </p>
+                <p className="text-xs text-emerald-800/90 mt-0.5">
+                  Files processed: <span className="font-mono">{result.results.total_files}</span> ·
+                  Files organized: <span className="font-mono">{result.results.organize.files_organized}</span>
+                </p>
+              </div>
+            </div>
+            {result.download_url && (
+              <a
+                href={result.download_url}
+                download={result.filename ?? "processed.zip"}
+                className="inline-flex items-center justify-center rounded-lg bg-emerald-600 px-4 py-2 text-sm font-['Inter',sans-serif] font-semibold text-white shadow-sm hover:bg-emerald-700 transition-colors"
+              >
+                Download processed zip
+              </a>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Processing Steps Preview */}
+      <div className="bg-white border border-gray-100 rounded-xl p-6">
+        <h2 className="font-['Poppins',sans-serif] font-semibold text-[#0f1629] text-lg mb-4 flex items-center gap-2">
+          <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-[#0f7c41]/10 text-[#0f7c41]">
+            <Check size={18} />
+          </div>
+          Processing Steps Preview
+        </h2>
+        <div className="mb-4">
+          <div className="h-2 rounded-full bg-gray-100 overflow-hidden">
+            <div
+              className="h-2 rounded-full bg-[#0f7c41] transition-all duration-500"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+          <p className="mt-2 text-xs font-['Inter',sans-serif] text-[#64748b]">
+            {loading
+              ? `Step ${stepIndex + 1} of ${PROCESSING_STEPS.length} · ${PROCESSING_STEPS[stepIndex]}`
+              : result
+                ? "Processing complete."
+                : "Ready to start ZIP processing."}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-4 md:gap-6">
+          {PROCESSING_STEPS.map((step, index) => {
+            const isDone = result != null || index < stepIndex;
+            const isActive = loading && index === stepIndex;
+            return (
+              <div
+                key={step}
+                className={`flex items-center gap-2 font-['Inter',sans-serif] text-sm ${
+                  isDone
+                    ? "text-[#0f1629]"
+                    : isActive
+                      ? "text-[#0f1629]"
+                      : "text-[#64748b]"
+                }`}
+              >
+                <div
+                  className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${
+                    isDone
+                      ? "bg-[#0f7c41] text-white"
+                      : isActive
+                        ? "bg-white text-[#0f7c41] border border-[#0f7c41]/40 animate-pulse"
+                        : "bg-[#0f7c41]/15 text-[#0f7c41]"
+                  }`}
+                >
+                  <Check size={14} strokeWidth={2.5} />
+                </div>
+                <span>{step}</span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}

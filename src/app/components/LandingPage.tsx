@@ -1,0 +1,750 @@
+import React, { useState, useEffect, useRef } from "react";
+import { useNavigate } from "react-router";
+import {
+  imgTexture,
+  imgImageModernOfficeWorkspace,
+  imgUnsplash2EdIxO2LkI,
+  imgUnsplash2EdIxO2LkI1,
+  imgUnsplash2EdIxO2LkI2,
+  imgProfileImage,
+} from "../../assets/placeholders";
+import FigmaHero from "../../imports/Hero";
+import FigmaBlock3 from "../../imports/Block3";
+
+// ─── Header ───────────────────────────────────────────────────────────────────
+
+function Header() {
+  const [open, setOpen] = useState(false);
+  const navigate = useNavigate();
+  return (
+    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-gray-100">
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-8 lg:px-12">
+        <div className="flex items-center justify-between h-16 md:h-20">
+          {/* Logo */}
+          <div className="flex items-center gap-0.5 shrink-0">
+            <span className="font-['Poppins',sans-serif] font-bold text-2xl text-[#0f7c41] tracking-tight">Self</span>
+            <span className="font-['Poppins',sans-serif] font-medium text-2xl text-[#393939] tracking-tight">fix</span>
+          </div>
+
+          {/* Desktop nav */}
+          <nav className="hidden md:flex items-center gap-8">
+            {["Use cases", "Pricing", "Docs"].map((item) => (
+              <button
+                key={item}
+                className="flex items-center gap-1 font-['Poppins',sans-serif] font-medium text-[#393939] text-base hover:text-[#0f7c41] transition-colors"
+              >
+                {item}
+                {item === "Use cases" && (
+                  <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24">
+                    <path d="M15 11L12 14L9 11" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+                  </svg>
+                )}
+              </button>
+            ))}
+          </nav>
+
+          {/* Right side: Log In (outline) + Sign Up (solid green) */}
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => navigate("/auth")}
+              className="hidden sm:flex bg-white border-2 border-[#0f7c41] px-4 py-2 rounded-xl font-['Poppins',sans-serif] font-medium text-[#0f7c41] text-sm md:text-base hover:bg-[rgba(15,124,65,0.06)] transition-colors"
+            >
+              Log In
+            </button>
+            <button
+              onClick={() => navigate("/auth")}
+              className="bg-[#0f7c41] px-4 py-2 rounded-xl font-['Poppins',sans-serif] font-medium text-white text-sm md:text-base hover:bg-[#0d6b38] transition-colors shadow-sm"
+            >
+              Sign Up
+            </button>
+            <button
+              onClick={() => setOpen(!open)}
+              className="md:hidden p-2 rounded-lg text-[#393939] hover:bg-gray-100 transition-colors"
+              aria-label="Toggle menu"
+            >
+              {open ? (
+                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24">
+                  <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                </svg>
+              ) : (
+                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24">
+                  <path d="M3 7h18M3 12h18M3 17h18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                </svg>
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile menu */}
+        {open && (
+          <div className="md:hidden border-t border-gray-100 py-5 flex flex-col gap-5">
+            {["Use cases", "Pricing", "Docs"].map((item) => (
+              <button
+                key={item}
+                className="text-left font-['Poppins',sans-serif] font-medium text-[#393939] text-base hover:text-[#0f7c41] transition-colors"
+              >
+                {item}
+              </button>
+            ))}
+            <div className="flex flex-col gap-3 pt-2 border-t border-gray-100">
+              <button
+                onClick={() => { navigate("/auth"); setOpen(false); }}
+                className="text-left font-['Poppins',sans-serif] font-medium text-[#0f7c41] text-base"
+              >
+                Log In
+              </button>
+              <button
+                onClick={() => { navigate("/auth"); setOpen(false); }}
+                className="bg-[#0f7c41] text-white px-4 py-2 rounded-xl font-['Poppins',sans-serif] font-medium text-sm text-center"
+              >
+                Sign Up
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </header>
+  );
+}
+
+// ─── Hero ─────────────────────────────────────────────────────────────────────
+
+// The Figma hero is designed at exactly 1360 × 740 px.
+// We scale it proportionally to fill any viewport width.
+const FIGMA_W = 1360;
+const FIGMA_H = 740;
+
+function Hero() {
+  const wrapperRef = useRef<HTMLElement>(null);
+  const [scale, setScale] = useState(1);
+
+  useEffect(() => {
+    const el = wrapperRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([entry]) => {
+      setScale(entry.contentRect.width / FIGMA_W);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  return (
+    <section
+      ref={wrapperRef}
+      className="relative w-full overflow-hidden"
+      style={{ height: FIGMA_H * scale }}
+    >
+      <div
+        className="absolute top-0 left-0 origin-top-left"
+        style={{ width: FIGMA_W, height: FIGMA_H, transform: `scale(${scale})` }}
+      >
+        <FigmaHero />
+      </div>
+    </section>
+  );
+}
+
+// ─── Technology / Problem ─────────────────────────────────────────────────────
+
+function TechnologySection() {
+  return (
+    <section className="max-w-[1360px] mx-auto px-4 sm:px-8 lg:px-12 py-16 sm:py-20 lg:py-24">
+      <div className="flex flex-col items-center text-center gap-4 mb-12 sm:mb-16">
+        <p className="font-['Poppins',sans-serif] font-semibold text-[#0f7c41] text-sm tracking-widest uppercase">Technology</p>
+        <h2 className="font-['Poppins',sans-serif] font-medium text-[#393939] text-2xl sm:text-3xl xl:text-4xl leading-tight tracking-tight">
+          Technical Debt Slows Innovation
+        </h2>
+        <p className="font-['Poppins',sans-serif] text-[#64748b] text-base sm:text-lg max-w-2xl leading-relaxed">
+          Every engineering team faces the same challenge. Legacy code accumulates faster than teams can address it.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+        {/* Card 1 */}
+        <div className="bg-white border-2 border-[#e2e0eb] rounded-2xl p-6 sm:p-8 relative overflow-hidden">
+          <div className="absolute bottom-0 right-0 w-48 h-48 rounded-tl-[100px] bg-gradient-to-br from-[#f0fdf4] to-[#e0f2fe] opacity-60 pointer-events-none" />
+          <div className="relative flex flex-col gap-5">
+            <span className="inline-block bg-white border border-gray-200 rounded-lg px-3 py-1.5 font-['Inter',sans-serif] font-semibold text-[#0f1629] text-sm w-fit shadow-sm">
+              Unstructured Projects
+            </span>
+            <div className="flex items-baseline gap-3">
+              <span className="font-['Poppins',sans-serif] font-medium text-[#393939] text-7xl sm:text-8xl tracking-tight leading-none">1%</span>
+              <span className="font-['Poppins',sans-serif] text-[#64748b] text-sm leading-snug max-w-[120px]">of teams tackle structure intentionally</span>
+            </div>
+            <div className="h-2 w-3/4 rounded-full bg-[#d1fae5]">
+              <div className="h-2 w-[6%] rounded-full bg-[#0f7c41]" />
+            </div>
+            <p className="text-[#64748b] text-sm font-['Inter',sans-serif] leading-relaxed">
+              Hard-to-navigate legacy systems with scattered files, inconsistent naming, and no clear architecture slow every developer down.
+            </p>
+          </div>
+        </div>
+
+        {/* Card 2 */}
+        <div className="bg-white border-2 border-[#e2e0eb] rounded-2xl p-6 sm:p-8 relative overflow-hidden">
+          <div
+            className="absolute -right-12 top-4 w-64 h-64 rounded-full opacity-15 pointer-events-none"
+            style={{ background: "radial-gradient(circle, #0f7c41, transparent 70%)", filter: "blur(40px)" }}
+          />
+          <div
+            className="absolute inset-0 opacity-[0.04] pointer-events-none"
+            style={{ backgroundImage: `url('${imgTexture}')`, backgroundSize: "235px 235px" }}
+          />
+          <div className="relative flex flex-col gap-5">
+            <span className="inline-block bg-[#f3f4f6] rounded-lg px-3 py-1.5 font-['Inter',sans-serif] font-semibold text-[#0f1629] text-sm w-fit">
+              Security Exposure
+            </span>
+            <div className="flex items-baseline gap-3">
+              <span className="font-['Poppins',sans-serif] font-medium text-[#393939] text-7xl sm:text-8xl tracking-tight leading-none">99%</span>
+              <span className="font-['Poppins',sans-serif] text-[#64748b] text-sm leading-snug max-w-[120px]">of codebases contain vulnerabilities</span>
+            </div>
+            <div className="h-2 w-3/4 rounded-full bg-[#f3f4f6]">
+              <div className="h-2 w-[98%] rounded-full bg-[#0f7c41]" />
+            </div>
+            <p className="text-[#64748b] text-sm font-['Inter',sans-serif] leading-relaxed">
+              Unsafe patterns in production code: hardcoded credentials, injection vulnerabilities, and outdated dependencies.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ─── Solution Section ─────────────────────────────────────────────────────────
+
+function SolutionSection() {
+  const cards = [
+    {
+      accent: "#2563EB",
+      accentBg: "#eff6ff",
+      border: "rgba(37,99,235,0.1)",
+      icon: (
+        <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2L2 7l10 5 10-5-10-5z" stroke="#2563EB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M2 17l10 5 10-5M2 12l10 5 10-5" stroke="#2563EB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      ),
+      title: "Auto-Fix Issues",
+      description: "Detects syntax errors, vulnerabilities, and quality issues using a hybrid multi-layer architecture.",
+      items: [
+        { title: "Pattern-based fixes", sub: "Instant regex & rule matching" },
+        { title: "AST analysis", sub: "Deep structural understanding" },
+        { title: "AI reasoning", sub: "Complex contextual problem solving" },
+      ],
+    },
+    {
+      accent: "#10B981",
+      accentBg: "#f0fdf4",
+      border: "rgba(16,185,129,0.1)",
+      icon: (
+        <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none">
+          <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z" stroke="#10B981" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M12 11v6M9 14h6" stroke="#10B981" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      ),
+      title: "Organize Structure",
+      description: "Creates industry-standard folder architecture. Moves and categorizes files intelligently.",
+      items: [
+        { title: "Smart file organization", sub: "Industry-standard architecture" },
+        { title: "Broken import repair", sub: "Auto-updates all references" },
+        { title: "Config file updates", sub: "Keeps everything in sync" },
+      ],
+    },
+  ];
+
+  return (
+    <section className="max-w-[1360px] mx-auto px-4 sm:px-8 lg:px-12 py-16 sm:py-20 lg:py-24">
+      <div className="flex flex-col items-center text-center gap-4 mb-12 sm:mb-16">
+        <div className="flex items-center gap-2 bg-[rgba(37,99,235,0.06)] border border-[rgba(37,99,235,0.12)] rounded-full px-4 py-1.5">
+          <div className="w-1.5 h-1.5 rounded-full bg-[#2563eb]" />
+          <span className="font-['Inter',sans-serif] font-semibold text-[#2563eb] text-xs tracking-wide">The Solution</span>
+        </div>
+        <h2 className="font-['Inter',sans-serif] font-bold text-[#0f1629] text-2xl sm:text-3xl xl:text-[2.75rem] leading-tight tracking-tight">
+          Autonomous Code Repair Engine
+        </h2>
+        <p className="font-['Inter',sans-serif] text-[#64748b] text-base sm:text-lg leading-relaxed max-w-2xl">
+          Not a chatbot. Not a linter. A full project transformation engine that fixes and restructures your entire codebase.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
+        {cards.map((c) => (
+          <div
+            key={c.title}
+            className="rounded-3xl p-6 sm:p-8 flex flex-col gap-6 bg-white overflow-hidden"
+            style={{ border: `1px solid ${c.border}`, boxShadow: "0 2px 8px rgba(0,0,0,0.04)" }}
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center shrink-0" style={{ background: c.accentBg }}>
+                {c.icon}
+              </div>
+              <h3 className="font-['Inter',sans-serif] font-semibold text-[#0f1629] text-xl sm:text-2xl">{c.title}</h3>
+            </div>
+            <p className="font-['Inter',sans-serif] text-[#64748b] text-base sm:text-lg leading-relaxed">{c.description}</p>
+            <div className="flex flex-col gap-3">
+              {c.items.map((item) => (
+                <div
+                  key={item.title}
+                  className="flex items-center gap-4 rounded-2xl px-4 py-3.5 bg-[rgba(248,250,252,0.9)] border border-[rgba(0,0,0,0.04)]"
+                >
+                  <div className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style={{ background: c.accentBg }}>
+                    <svg className="w-4 h-4" viewBox="0 0 16 16" fill="none">
+                      <path d="M2 8L6 12L14 4" stroke={c.accent} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p className="font-['Inter',sans-serif] font-semibold text-[#0f1629] text-sm">{item.title}</p>
+                    <p className="font-['Inter',sans-serif] text-[#94a3b8] text-xs">{item.sub}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+// ─── Before / After ───────────────────────────────────────────────────────────
+
+function BeforeAfterSection() {
+  return (
+    <section className="max-w-[1360px] mx-auto px-4 sm:px-8 lg:px-12 py-8 sm:py-12 lg:py-16">
+      <div className="bg-white rounded-3xl border border-gray-200 shadow-sm p-6 sm:p-8 lg:p-10">
+        <h3 className="text-center font-['Inter',sans-serif] font-bold text-[#0f1629] text-xl sm:text-2xl mb-8">
+          What Selffix transforms
+        </h3>
+        <div className="flex flex-col md:flex-row items-stretch gap-6 md:gap-4">
+          {/* Before */}
+          <div className="flex-1 bg-[#fef2f2] border border-[#fecaca] rounded-2xl p-5 sm:p-6">
+            <div className="flex items-center gap-2 mb-5">
+              <div className="w-2.5 h-2.5 rounded-full bg-[#ef4444] shrink-0" />
+              <span className="font-['Inter',sans-serif] font-semibold text-[#dc2626] text-sm">Before</span>
+            </div>
+            <div className="flex flex-col gap-3">
+              {[
+                { file: "src/app.js", note: "// 847 lines, no structure" },
+                { file: "utils.js", note: "// no types, mixed concerns" },
+                { file: "helper.js", note: "// dead code, duplicates" },
+                { file: "config.json", note: "// hardcoded credentials" },
+              ].map((row) => (
+                <div key={row.file} className="font-mono text-xs sm:text-sm">
+                  <span className="text-[#94a3b8]">{row.file}</span>
+                  <span className="text-[#f87171] ml-1">{row.note}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Arrow */}
+          <div className="flex md:flex-col items-center justify-center gap-3 py-2 md:py-0 md:px-4">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#2563eb] to-[#1d4ed8] shadow-md flex items-center justify-center shrink-0">
+              <svg className="w-5 h-5 rotate-90 md:rotate-0" viewBox="0 0 20 20" fill="none">
+                <path d="M4 10H16M10 4l6 6-6 6" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </div>
+            <span className="text-[#94a3b8] text-xs font-['Inter',sans-serif]">Selffix</span>
+          </div>
+
+          {/* After */}
+          <div className="flex-1 bg-[#f0fdf4] border border-[#bbf7d0] rounded-2xl p-5 sm:p-6">
+            <div className="flex items-center gap-2 mb-5">
+              <div className="w-2.5 h-2.5 rounded-full bg-[#22c55e] shrink-0" />
+              <span className="font-['Inter',sans-serif] font-semibold text-[#16a34a] text-sm">After</span>
+            </div>
+            <div className="flex flex-col gap-3">
+              {[
+                { file: "src/components/", note: "// clean, typed" },
+                { file: "src/utils/", note: "// pure functions" },
+                { file: "src/services/", note: "// api layer" },
+                { file: "src/types/", note: "// fully typed" },
+              ].map((row) => (
+                <div key={row.file} className="flex items-center gap-2 font-mono text-xs sm:text-sm">
+                  <svg className="w-3.5 h-3.5 text-[#22c55e] shrink-0" viewBox="0 0 14 14" fill="none">
+                    <path d="M2 7L5.5 10.5L12 3" stroke="#22c55e" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  <span className="text-[#94a3b8]">{row.file}</span>
+                  <span className="text-[#4ade80]">{row.note}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ─── How It Works ─────────────────────────────────────────────────────────────
+
+// The Figma Block3 section is designed at 1360 × 1178 px.
+const BLOCK3_W = 1360;
+const BLOCK3_H = 1178;
+
+function MultifunctionalToolSection() {
+  const wrapperRef = useRef<HTMLElement>(null);
+  const [scale, setScale] = useState(1);
+
+  useEffect(() => {
+    const el = wrapperRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([entry]) => {
+      setScale(entry.contentRect.width / BLOCK3_W);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  return (
+    <section
+      ref={wrapperRef}
+      className="relative w-full overflow-hidden"
+      style={{ height: BLOCK3_H * scale }}
+    >
+      <div
+        className="absolute top-0 left-0 origin-top-left"
+        style={{ width: BLOCK3_W, height: BLOCK3_H, transform: `scale(${scale})` }}
+      >
+        <FigmaBlock3 />
+      </div>
+    </section>
+  );
+}
+
+function HowItWorksSection() {
+  const steps = [
+    { num: "01", title: "Upload Project", desc: "Drop your entire codebase — zip file, GitHub repo, or paste a directory. Any language, any size." },
+    { num: "02", title: "AI Scan & Analyze", desc: "Our multi-layer engine maps your structure, detects all issues and security vulnerabilities instantly." },
+    { num: "03", title: "Autonomous Repair", desc: "Selffix applies 100+ fix categories: syntax, types, imports, security patches, dead code removal." },
+    { num: "04", title: "Production Ready", desc: "Receive a fully structured, cleaned, and documented codebase — ready to ship with one click." },
+  ];
+
+  return (
+    <section className="max-w-[1360px] mx-auto px-4 sm:px-8 lg:px-12 py-16 sm:py-20 lg:py-24">
+      <div className="flex flex-col items-center text-center gap-4 mb-12 sm:mb-16">
+        <div className="flex items-center gap-2 bg-[rgba(139,92,246,0.06)] border border-[rgba(139,92,246,0.12)] rounded-full px-4 py-1.5">
+          <div className="w-1.5 h-1.5 rounded-full bg-[#8b5cf6]" />
+          <span className="font-['Inter',sans-serif] font-semibold text-[#8b5cf6] text-xs tracking-wide">Pipeline</span>
+        </div>
+        <h2 className="font-['Inter',sans-serif] font-bold text-[#0f1629] text-2xl sm:text-3xl xl:text-[2.75rem] leading-tight tracking-tight">
+          How It Works
+        </h2>
+        <p className="font-['Inter',sans-serif] text-[#64748b] text-base sm:text-lg leading-relaxed max-w-2xl">
+          Four steps from broken project to production-ready software.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+        {steps.map((step, i) => (
+          <div
+            key={step.num}
+            className="relative bg-white rounded-2xl border border-gray-200 p-5 sm:p-6 flex flex-col gap-4 shadow-sm hover:shadow-md transition-shadow"
+          >
+            {/* connector line on xl */}
+            {i < steps.length - 1 && (
+              <div className="hidden xl:block absolute top-9 -right-3 w-6 h-px bg-gradient-to-r from-[#8b5cf6] to-transparent" />
+            )}
+            <div className="w-10 h-10 rounded-xl bg-[rgba(139,92,246,0.08)] flex items-center justify-center shrink-0">
+              <span className="font-['Inter',sans-serif] font-bold text-[#8b5cf6] text-sm">{step.num}</span>
+            </div>
+            <h3 className="font-['Inter',sans-serif] font-semibold text-[#0f1629] text-base sm:text-lg">{step.title}</h3>
+            <p className="font-['Inter',sans-serif] text-[#64748b] text-sm leading-relaxed">{step.desc}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+// ─── Language & Framework Support ─────────────────────────────────────────────
+
+function LanguageSupportSection() {
+  const languages = [
+    { name: "Python", color: "#3776ab" },
+    { name: "JavaScript", color: "#f7df1e" },
+    { name: "TypeScript", color: "#3178c6" },
+    { name: "Java", color: "#ed8b00" },
+    { name: "C++", color: "#00599c" },
+    { name: "Go", color: "#00add8" },
+    { name: "Rust", color: "#ce422b" },
+    { name: "PHP", color: "#777bb4" },
+    { name: "Ruby", color: "#cc342d" },
+    { name: "SQL", color: "#4479a1" },
+    { name: "Shell", color: "#4eaa25" },
+    { name: "Laravel", color: "#ff2d20" },
+    { name: ".NET", color: "#512bd4" },
+  ];
+
+  const frameworks = [
+    "React", "Vue", "Angular", "Node.js", "Django", "Spring Boot",
+    "FastAPI", "Express", "Rails", "Next.js",
+  ];
+
+  return (
+    <section className="max-w-[1360px] mx-auto px-4 sm:px-8 lg:px-12 py-16 sm:py-20 lg:py-24">
+      <div className="flex flex-col items-center text-center gap-4 mb-12 sm:mb-16">
+        <div className="flex items-center gap-2 bg-[rgba(14,165,233,0.06)] border border-[rgba(14,165,233,0.12)] rounded-full px-4 py-1.5">
+          <div className="w-1.5 h-1.5 rounded-full bg-[#0ea5e9]" />
+          <span className="font-['Inter',sans-serif] font-semibold text-[#0ea5e9] text-xs tracking-wide">Compatibility</span>
+        </div>
+        <h2 className="font-['Inter',sans-serif] font-bold text-[#0f1629] text-2xl sm:text-3xl xl:text-[2.75rem] leading-tight tracking-tight">
+          Language &amp; Framework Support
+        </h2>
+        <p className="font-['Inter',sans-serif] text-[#64748b] text-base sm:text-lg leading-relaxed max-w-xl">
+          Selffix supports the most popular languages and frameworks out of the box.
+        </p>
+      </div>
+
+      <div className="flex flex-col gap-8">
+        <div>
+          <p className="text-center font-['Inter',sans-serif] font-semibold text-[#94a3b8] text-[11px] tracking-[0.12em] uppercase mb-4">Languages</p>
+          <div className="flex flex-wrap gap-2.5 justify-center">
+            {languages.map((lang) => (
+              <div
+                key={lang.name}
+                className="flex items-center gap-2 bg-white border border-gray-200 shadow-sm rounded-full px-3.5 py-2"
+              >
+                <div className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: lang.color }} />
+                <span className="font-['Inter',sans-serif] font-medium text-[#334155] text-xs sm:text-sm">{lang.name}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <p className="text-center font-['Inter',sans-serif] font-semibold text-[#94a3b8] text-[11px] tracking-[0.12em] uppercase mb-4">Frameworks</p>
+          <div className="flex flex-wrap gap-2.5 justify-center">
+            {frameworks.map((fw) => (
+              <div
+                key={fw}
+                className="bg-white border border-gray-200 shadow-sm rounded-full px-3.5 py-2"
+              >
+                <span className="font-['Inter',sans-serif] font-medium text-[#334155] text-xs sm:text-sm">{fw}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ─── Vision Section ───────────────────────────────────────────────────────────
+
+function VisionSection() {
+  return (
+    <section className="max-w-[1360px] mx-auto px-4 sm:px-8 lg:px-12 py-8 sm:py-10 lg:py-12">
+      {/* min-h ensures the bg image is visible regardless of content */}
+      <div className="relative overflow-hidden rounded-3xl min-h-[340px] sm:min-h-[420px] lg:min-h-[500px] flex items-end">
+        <img
+          src={imgImageModernOfficeWorkspace}
+          alt="Modern office workspace"
+          className="absolute inset-0 w-full h-full object-cover object-center"
+        />
+        {/* Green gradient overlay */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[rgba(10,80,42,0.92)] via-[rgba(15,124,65,0.75)] to-[rgba(15,124,65,0.35)]" />
+        {/* Content */}
+        <div className="relative px-6 sm:px-12 lg:px-16 py-10 sm:py-14 lg:py-20 max-w-2xl">
+          <p className="font-['Arimo',sans-serif] text-[rgba(255,255,255,0.65)] text-base sm:text-lg mb-3">Vision</p>
+          <h2 className="font-['Arimo',sans-serif] text-white text-2xl sm:text-4xl lg:text-5xl xl:text-[3.5rem] leading-tight tracking-tight mb-5">
+            Through Smart Automation with an AI Employee
+          </h2>
+          <p className="font-['Arimo',sans-serif] text-[rgba(255,255,255,0.82)] text-base sm:text-xl leading-relaxed mb-4">
+            Learn how businesses streamline operations and reduce manual workload using autonomous agents.
+          </p>
+          <p className="font-['Arimo',sans-serif] text-[rgba(255,255,255,0.60)] text-sm sm:text-base">
+            Scale output without scaling headcount.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ─── Testimonials ─────────────────────────────────────────────────────────────
+
+const testimonials = [
+  {
+    img: imgUnsplash2EdIxO2LkI,
+    name: "Oliver Davies",
+    role: "Influencer Search & Outreach",
+    text: "It's really vital to know what clients think of you and your brand. And this tool gives you such a possibility. It scans Reddit, X, and YouTube, gathers mentions, and analyzes the content and sentiment — all automatically.",
+  },
+  {
+    img: imgUnsplash2EdIxO2LkI1,
+    name: "Sarah Mitchell",
+    role: "Senior Software Engineer",
+    text: "Selffix restructured our 3-year-old monolith in under an hour. It caught security vulnerabilities we didn't even know existed and organized everything exactly as we'd have wanted done by hand.",
+  },
+  {
+    img: imgUnsplash2EdIxO2LkI2,
+    name: "James Park",
+    role: "CTO, FinTech Startup",
+    text: "We integrated Selffix into our CI pipeline and it now acts as an autonomous code hygiene agent. Our technical debt backlog dropped by 80% in the first month.",
+  },
+  {
+    img: imgProfileImage,
+    name: "Ava Johnson",
+    role: "Influencer Search & Outreach",
+    text: "It's unexpected to admit, but the product works like a full-fledged team of link builders. The tedious and time-consuming process is gone: you create a task, and the workflow goes on its own.",
+  },
+];
+
+function TestimonialsSection() {
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+
+  const toggle = (name: string) =>
+    setExpanded((prev) => ({ ...prev, [name]: !prev[name] }));
+
+  return (
+    <section className="max-w-[1360px] mx-auto px-4 sm:px-8 lg:px-12 py-16 sm:py-20 lg:py-24">
+      <div className="bg-white border-2 border-[#e2e0eb] rounded-2xl px-5 sm:px-8 lg:px-10 py-10 sm:py-12">
+        <div className="flex flex-col lg:flex-row lg:items-start gap-8 lg:gap-12">
+          {/* Heading */}
+          <div className="shrink-0 lg:w-60 xl:w-72">
+            <h2 className="font-['Poppins',sans-serif] font-medium text-[#393939] text-3xl sm:text-4xl xl:text-5xl leading-[1] tracking-tight mb-6">
+              Real stories, real results
+            </h2>
+            <button className="bg-[rgba(52,162,100,0.1)] px-5 py-2.5 rounded-xl font-['Poppins',sans-serif] font-medium text-[#0f7c41] text-sm hover:bg-[rgba(52,162,100,0.18)] transition-colors">
+              Read all
+            </button>
+          </div>
+
+          {/* Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1">
+            {testimonials.map((t) => {
+              const isOpen = !!expanded[t.name];
+              return (
+                <div key={t.name} className="bg-[#edfbf2] rounded-2xl p-5 flex flex-col gap-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-11 h-11 rounded-full overflow-hidden shrink-0 border-2 border-white shadow-sm">
+                      <img src={t.img} alt={t.name} className="w-full h-full object-cover" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-['Poppins',sans-serif] font-medium text-[#020003] text-sm tracking-tight truncate">— {t.name}</p>
+                      <p className="font-['Poppins',sans-serif] text-[#020003] text-xs opacity-50 truncate">{t.role}</p>
+                    </div>
+                  </div>
+
+                  {/* Quote — animates between clamped and full */}
+                  <div
+                    className="overflow-hidden transition-all duration-300 ease-in-out"
+                    style={{ maxHeight: isOpen ? "400px" : "6.5rem" }}
+                  >
+                    <p className="font-['Times_New_Roman',serif] text-[#393939] text-sm leading-relaxed opacity-80">
+                      {t.text}
+                    </p>
+                  </div>
+
+                  {/* More / Less toggle */}
+                  <button
+                    onClick={() => toggle(t.name)}
+                    className="flex items-center gap-1 self-start group"
+                    aria-expanded={isOpen}
+                  >
+                    <span className="font-['Times_New_Roman',serif] text-[#0f7c41] text-sm group-hover:underline transition-all">
+                      {isOpen ? "Less" : "More"}
+                    </span>
+                    <svg
+                      className={`w-4 h-4 text-[#0f7c41] transition-transform duration-300 ${isOpen ? "rotate-180" : "rotate-0"}`}
+                      viewBox="0 0 24 24"
+                      fill="none"
+                    >
+                      <path d="M6 9l6 6 6-6" stroke="#0f7c41" strokeWidth="1.5" strokeLinecap="square" strokeLinejoin="round" />
+                    </svg>
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ─── Footer ───────────────────────────────────────────────────────────────────
+
+const footerLinks = [
+  { heading: "Resources", links: ["Docs", "Terms of Use", "Privacy Policy"] },
+  { heading: "Product", links: ["Pricing", "Use Cases", "Changelog"] },
+  { heading: "Company", links: ["About", "Blog", "Contact"] },
+];
+
+function Footer() {
+  return (
+    <footer className="border-t border-[#ECEEF4] bg-white">
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-8 lg:px-12 pt-10 sm:pt-14 pb-8">
+        {/* Logo + divider */}
+        <div className="flex items-center gap-4 mb-10">
+          <div className="flex items-center gap-0.5 shrink-0">
+            <span className="font-['Poppins',sans-serif] font-bold text-xl text-[#0f7c41] tracking-tight">ai</span>
+            <span className="font-['Poppins',sans-serif] font-medium text-xl text-[#393939] tracking-tight">agent</span>
+          </div>
+          <div className="flex-1 h-px bg-[#ECEEF4]" />
+        </div>
+
+        {/* Links grid */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-8 mb-10">
+          {footerLinks.map((col) => (
+            <div key={col.heading} className="flex flex-col gap-3">
+              <p className="font-['Inter',sans-serif] font-bold text-[#343844] text-sm">{col.heading}</p>
+              {col.links.map((l) => (
+                <a key={l} href="#" className="font-['Poppins',sans-serif] text-[#4b5162] text-sm hover:text-[#0f7c41] transition-colors">
+                  {l}
+                </a>
+              ))}
+            </div>
+          ))}
+          <div className="flex flex-col gap-3">
+            <p className="font-['Inter',sans-serif] font-bold text-[#343844] text-sm">Connect</p>
+            <div className="flex gap-2 flex-wrap">
+              {["X", "GitHub", "Discord"].map((s) => (
+                <a
+                  key={s}
+                  href="#"
+                  className="w-8 h-8 rounded-lg bg-[#f4f5f7] flex items-center justify-center hover:bg-[#0f7c41] hover:text-white transition-colors text-[10px] font-bold text-[#393939]"
+                >
+                  {s[0]}
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom divider */}
+        <div className="relative mb-6">
+          <div className="h-px bg-[#D2D5E2] w-full" />
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 h-px w-40 bg-[#0F7C41]" />
+        </div>
+        <p className="text-center font-['Poppins',sans-serif] text-[#94a3b8] text-xs">
+          © 2025 Selffix. All rights reserved.
+        </p>
+      </div>
+    </footer>
+  );
+}
+
+// ─── Page ─────────────────────────────────────────────────────────────────────
+
+export function LandingPage() {
+  return (
+    <div className="bg-white min-h-screen w-full overflow-x-hidden">
+      <Header />
+      <main>
+        <Hero />
+        <TechnologySection />
+        <SolutionSection />
+        <BeforeAfterSection />
+        <MultifunctionalToolSection />
+        <HowItWorksSection />
+        <LanguageSupportSection />
+        <VisionSection />
+        <TestimonialsSection />
+      </main>
+      <Footer />
+    </div>
+  );
+}

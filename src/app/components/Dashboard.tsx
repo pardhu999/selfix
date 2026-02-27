@@ -1,0 +1,729 @@
+import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router";
+import { useAuth } from "./AuthContext";
+import { ZipFileProcessingModule } from "./ZipFileProcessingModule";
+import { ScoreGenModule } from "./ScoreGenModule";
+import { GitBranch, Wrench, BarChart3, Sparkles, CheckCircle2, Link2, Lock, Key, Eye, EyeOff, Globe, X, Menu, LogOut, Zap, Activity, Target } from "lucide-react";
+import {
+  repoProcess,
+  privateRepoSsh,
+  type RepoProcessParams,
+  type RepoProcessResponse,
+  type PrivateRepoSshParams,
+  type PrivateRepoSshResponse,
+} from "../../constant/api";
+
+type DashboardPanel = "repository" | "zip" | "scoregen";
+
+// ─── Sidebar feature definitions (names must be: Repository, ZIP File, Score Gen) ───
+const SIDEBAR_FEATURES: {
+  id: DashboardPanel;
+  shortLabel: string;
+  sublabel: string;
+  icon: React.ReactNode;
+  color: string;
+}[] = [
+  { id: "repository", shortLabel: "Repository", sublabel: "Git repository", icon: <GitBranch size={18} />, color: "#2563eb" },
+  { id: "zip", shortLabel: "ZIP File", sublabel: "ZIP upload", icon: <Wrench size={18} />, color: "#0f7c41" },
+  { id: "scoregen", shortLabel: "Score Gen", sublabel: "Quality analysis", icon: <BarChart3 size={18} />, color: "#0891b2" },
+];
+
+export function Dashboard() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [activePanel, setActivePanel] = useState<DashboardPanel>("repository");
+  const [repoType, setRepoType] = useState<"public" | "private">("public");
+  const [privateAuthMethod, setPrivateAuthMethod] = useState<"token" | "ssh">("token");
+  const [showAccessToken, setShowAccessToken] = useState(false);
+  const [repoUrl, setRepoUrl] = useState("");
+  const [sshUrl, setSshUrl] = useState("");
+  const [accessToken, setAccessToken] = useState("");
+  const [sshKeyContent, setSshKeyContent] = useState("");
+  const [branch, setBranch] = useState("main");
+  const [processingLevel, setProcessingLevel] = useState<"low" | "medium" | "high">("medium");
+  const [targetBranch, setTargetBranch] = useState<"same" | "new">("same");
+  const [newBranchName, setNewBranchName] = useState("");
+  const [commitMessage, setCommitMessage] = useState("Auto fix and organize code");
+  const [repoLoading, setRepoLoading] = useState(false);
+  const [repoError, setRepoError] = useState<string | null>(null);
+  const [repoResult, setRepoResult] = useState<RepoProcessResponse | PrivateRepoSshResponse | null>(null);
+  const [repoStepIndex, setRepoStepIndex] = useState(0);
+  const [repoProgress, setRepoProgress] = useState(0);
+
+  const displayName = user?.name || (user?.email ? user.email.split("@")[0] : "User");
+
+  const repoProcessingSteps = [
+    "Clone repository",
+    "Analyze code",
+    "Apply fixes",
+    "Organize structure",
+    "Commit and push",
+  ];
+
+  const handleLogout = () => {
+    logout();
+    navigate("/");
+  };
+
+  const handleStartRepositoryProcessing = async () => {
+    const repository_url = (repoUrl || sshUrl).trim();
+    if (!repository_url) {
+      setRepoError("Please enter a repository URL.");
+      return;
+    }
+
+    const finalTargetBranch =
+      targetBranch === "same"
+        ? branch.trim() || "main"
+        : (newBranchName.trim() || `${branch || "main"}-processed`);
+
+    const auditSeverity: RepoProcessParams["audit_severity"] =
+      processingLevel === "high" ? "high" : processingLevel === "low" ? "low" : "medium";
+
+    setRepoError(null);
+    setRepoResult(null);
+    setRepoStepIndex(0);
+    setRepoProgress(5);
+    setRepoLoading(true);
+    try {
+      if (repoType === "public" || (repoType === "private" && privateAuthMethod === "token")) {
+        // Public repo, or private repo using HTTPS + access token -> /repo-process
+        const params: RepoProcessParams = {
+          repository_url,
+          branch: branch.trim() || "main",
+          target_branch: finalTargetBranch,
+          auto_fix: true,
+          organize: true,
+          push_changes: true,
+          include_audit: true,
+          audit_severity: auditSeverity,
+          commit_message: commitMessage,
+        };
+        if (accessToken.trim()) {
+          params.access_token = accessToken.trim();
+        }
+        const res = await repoProcess(params);
+        setRepoResult(res);
+      } else {
+        // Private repo with SSH key -> /private-repo-ssh
+        if (!sshKeyContent.trim()) {
+          setRepoError("Please paste your SSH private key.");
+          return;
+        }
+        const payload: PrivateRepoSshParams = {
+          ssh_repo_url: repository_url,
+          ssh_key_content: sshKeyContent.trim(),
+          auto_fix: true,
+          organize: true,
+          push_changes: true,
+          branch: branch.trim() || "main",
+          target_branch: finalTargetBranch,
+          include_audit: true,
+          audit_severity: auditSeverity,
+          commit_message: commitMessage,
+        };
+        if (accessToken.trim()) {
+          payload.access_token = accessToken.trim();
+        }
+        // git_username is optional – we don't collect it in this UI yet
+        const res = await privateRepoSsh(payload);
+        setRepoResult(res);
+      }
+
+      setRepoProgress(100);
+      setRepoStepIndex(repoProcessingSteps.length - 1);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Failed to process repository.";
+      setRepoError(message);
+    } finally {
+      setRepoLoading(false);
+    }
+  };
+
+  // Simple client-side animation for processing steps/progress bar
+  useEffect(() => {
+    if (!repoLoading) return;
+
+    const interval = window.setInterval(() => {
+      setRepoStepIndex((prev) => {
+        if (prev >= repoProcessingSteps.length - 1) return prev;
+        return prev + 1;
+      });
+      setRepoProgress((prev) => {
+        if (prev >= 90) return prev;
+        return prev + 8;
+      });
+    }, 1200);
+
+    return () => window.clearInterval(interval);
+  }, [repoLoading, repoProcessingSteps.length]);
+
+  // Page title and icon for header (screenshot style: icon in rounded green box + title)
+  const headerTitle =
+    activePanel === "repository"
+      ? { label: "Repository Processing", icon: <GitBranch size={20} className="text-[#0f7c41]" /> }
+      : activePanel === "zip"
+        ? { label: "ZIP File Processing", icon: <Wrench size={20} className="text-[#0f7c41]" /> }
+        : { label: "Score Generator", icon: <BarChart3 size={20} className="text-[#0f7c41]" /> };
+
+  const avatarLetter = (displayName || "U").charAt(0).toUpperCase();
+
+  return (
+    <div className="min-h-screen bg-[#f8fafc] flex">
+      {/* Mobile overlay — tap to close sidebar */}
+      {sidebarOpen && (
+        <div className="fixed inset-0 bg-black/20 backdrop-blur-sm z-40 lg:hidden" onClick={() => setSidebarOpen(false)} aria-hidden />
+      )}
+
+      {/* Sidebar — same structure, size, alignment and padding as FEATURES snippet */}
+      <aside
+        className={`fixed lg:sticky top-0 left-0 z-50 lg:z-auto h-screen w-[280px] bg-white border-r border-gray-100 flex flex-col shrink-0 transition-transform duration-300 lg:translate-x-0 ${
+          sidebarOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        {/* Logo */}
+        <div className="flex items-center justify-between px-6 h-[65px] border-b border-gray-50 shrink-0">
+          <div className="flex items-center gap-1.5 font-['Poppins',sans-serif]" style={{ letterSpacing: "-0.48px" }}>
+            <span className="text-[22px]" style={{ fontWeight: 700 }}>
+              <span className="text-[#0f7c41]">self</span>
+              <span className="text-[#393939]">ix</span>
+            </span>
+            <span className="ml-2 text-[10px] bg-[#0f7c41]/10 text-[#0f7c41] px-2 py-0.5 rounded-full font-['Inter',sans-serif]" style={{ fontWeight: 600 }}>
+              Agent
+            </span>
+          </div>
+          <button type="button" onClick={() => setSidebarOpen(false)} className="lg:hidden text-[#94a3b8] hover:text-[#393939] cursor-pointer p-1" aria-label="Close menu">
+            <X size={20} />
+          </button>
+        </div>
+
+        {/* Nav */}
+        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+          {SIDEBAR_FEATURES.map((f) => {
+            const isActive = activePanel === f.id;
+            return (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => { setActivePanel(f.id); setSidebarOpen(true); }}
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-all cursor-pointer group ${
+                  isActive
+                    ? "bg-[#0f7c41]/[0.07] text-[#0f7c41]"
+                    : "text-[#64748b] hover:bg-gray-50 hover:text-[#393939]"
+                }`}
+              >
+                <div
+                  className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                    isActive ? "bg-[#0f7c41]/10" : "bg-gray-50 group-hover:bg-gray-100"
+                  }`}
+                  style={isActive ? { color: f.color } : {}}
+                >
+                  {f.icon}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-['Inter',sans-serif] truncate" style={{ fontWeight: isActive ? 600 : 500 }}>
+                    {f.shortLabel}
+                  </p>
+                  <p className="text-[11px] text-[#94a3b8] truncate font-['Inter',sans-serif]">
+                    {f.sublabel}
+                  </p>
+                </div>
+                {isActive && (
+                  <div className="ml-auto w-1.5 h-1.5 rounded-full shrink-0" style={{ background: f.color }} />
+                )}
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="shrink-0 p-5 border-t border-gray-100">
+          <p className="font-['Inter',sans-serif] text-xs text-[#64748b] leading-relaxed">
+            15+ Languages: Python, JavaScript, TypeScript, Java, C++, Go, Rust, and more.
+          </p>
+        </div>
+      </aside>
+
+      {/* Main content */}
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* Header — left (menu + title) | right (avatar + name + Logout) */}
+        <header className="h-14 bg-white border-b border-gray-200 flex items-center justify-between px-6 shrink-0 gap-4">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            <button type="button" onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 text-[#64748b] hover:text-[#393939] shrink-0" aria-label="Open menu">
+              <Menu size={20} />
+            </button>
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-lg bg-[#0f7c41]/10 flex items-center justify-center shrink-0">
+                {headerTitle.icon}
+              </div>
+              <h1 className="font-['Poppins',sans-serif] font-semibold text-[#0f1629] text-xl truncate">
+                {headerTitle.label}
+              </h1>
+            </div>
+          </div>
+          <div className="flex items-center gap-3 shrink-0">
+            <div className="w-8 h-8 rounded-full bg-[#0f7c41]/10 flex items-center justify-center">
+              <span className="font-['Inter',sans-serif] text-sm font-semibold text-[#0f7c41]">{avatarLetter}</span>
+            </div>
+            <span className="font-['Inter',sans-serif] text-sm text-[#393939] truncate max-w-[120px]">{displayName}</span>
+            <button
+              onClick={handleLogout}
+              className="flex items-center gap-1.5 font-['Inter',sans-serif] text-sm text-[#64748b] hover:text-[#393939] transition-colors"
+            >
+              <LogOut size={16} className="shrink-0" />
+              Logout
+            </button>
+          </div>
+        </header>
+
+        <main className="flex-1 p-6 overflow-auto">
+          {activePanel === "zip" ? (
+            <ZipFileProcessingModule />
+          ) : activePanel === "scoregen" ? (
+            <ScoreGenModule />
+          ) : (
+            <>
+
+          {/* Repository Source */}
+          <div className="mb-6">
+            <h2 className="font-['Poppins',sans-serif] font-semibold text-[#0f1629] text-base mb-1">
+              Repository Source
+            </h2>
+            <p className="text-[#64748b] text-sm font-['Inter',sans-serif] mb-4">
+              Auto fix, organize, and audit code directly from Git repositories
+            </p>
+            <div className="flex gap-0 border-b border-gray-200">
+              <button
+                onClick={() => setRepoType("public")}
+                className={`flex items-center gap-2 px-4 py-2.5 text-sm font-['Inter',sans-serif] border-b-2 transition-colors ${
+                  repoType === "public"
+                    ? "text-[#0f1629] border-[#2563eb] font-semibold"
+                    : "text-[#64748b] border-transparent hover:text-[#393939] font-medium"
+                }`}
+              >
+                <Globe size={16} />
+                Public Repository
+              </button>
+              <button
+                onClick={() => setRepoType("private")}
+                className={`flex items-center gap-2 px-4 py-2.5 text-sm font-['Inter',sans-serif] border-b-2 transition-colors ${
+                  repoType === "private"
+                    ? "text-[#0f1629] border-[#2563eb] font-semibold"
+                    : "text-[#64748b] border-transparent hover:text-[#393939] font-medium"
+                }`}
+              >
+                <Lock size={16} />
+                Private Repository
+              </button>
+            </div>
+          </div>
+
+          {/* Form fields — Public vs Private */}
+          <div className="space-y-4 max-w-2xl">
+            {repoType === "private" ? (
+              /* Private Repository fields */
+              <>
+                <div>
+                  <label className="block font-['Inter',sans-serif] text-sm font-medium text-[#0f1629] mb-1.5">
+                    Repository URL (HTTPS or SSH)
+                  </label>
+                  <div className="relative">
+                    <div className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94a3b8] pointer-events-none">
+                      <Link2 size={18} />
+                    </div>
+                    <input
+                      type="text"
+                      value={repoUrl || sshUrl}
+                      onChange={(e) => {
+                        const v = e.target.value;
+                        if (!v) {
+                          setRepoUrl("");
+                          setSshUrl("");
+                        } else if (v.startsWith("git@")) {
+                          setSshUrl(v);
+                          setRepoUrl("");
+                        } else {
+                          setRepoUrl(v);
+                          setSshUrl("");
+                        }
+                      }}
+                      placeholder="https://github.com/user/repo or git@github.com:user/repo.git"
+                      className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-lg font-['Inter',sans-serif] text-sm text-[#0f1629] placeholder:text-[#94a3b8] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/20 focus:border-[#2563eb] bg-white"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block font-['Inter',sans-serif] text-sm font-medium text-[#0f1629] mb-2">
+                    Authentication
+                  </label>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setPrivateAuthMethod("token")}
+                      className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-['Inter',sans-serif] transition-colors ${
+                        privateAuthMethod === "token"
+                          ? "bg-[#2563eb] text-white font-medium"
+                          : "bg-white border border-gray-200 text-[#64748b] hover:bg-gray-50"
+                      }`}
+                    >
+                      <Key size={16} />
+                      Access Token
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPrivateAuthMethod("ssh")}
+                      className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-['Inter',sans-serif] transition-colors ${
+                        privateAuthMethod === "ssh"
+                          ? "bg-[#2563eb] text-white font-medium"
+                          : "bg-white border border-gray-200 text-[#64748b] hover:bg-gray-50"
+                      }`}
+                    >
+                      <Lock size={16} />
+                      SSH Key
+                    </button>
+                  </div>
+                </div>
+                {privateAuthMethod === "token" && (
+                  <div>
+                    <label className="block font-['Inter',sans-serif] text-sm font-medium text-[#0f1629] mb-1.5">
+                      Access Token
+                    </label>
+                    <div className="relative">
+                      <input
+                        type={showAccessToken ? "text" : "password"}
+                        value={accessToken}
+                        onChange={(e) => setAccessToken(e.target.value)}
+                        placeholder="••••••••"
+                        className="w-full px-4 py-2.5 pr-10 border border-gray-200 rounded-lg font-['Inter',sans-serif] text-sm text-[#0f1629] placeholder:text-[#94a3b8] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/20 focus:border-[#2563eb] bg-white"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowAccessToken(!showAccessToken)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94a3b8] hover:text-[#64748b]"
+                        aria-label={showAccessToken ? "Hide token" : "Show token"}
+                      >
+                        {showAccessToken ? <EyeOff size={18} /> : <Eye size={18} />}
+                      </button>
+                    </div>
+                  </div>
+                )}
+                {privateAuthMethod === "ssh" && (
+                  <div>
+                    <label className="block font-['Inter',sans-serif] text-sm font-medium text-[#0f1629] mb-1.5">
+                      SSH Private Key
+                    </label>
+                    <textarea
+                      value={sshKeyContent}
+                      onChange={(e) => setSshKeyContent(e.target.value)}
+                      placeholder="Paste your private key (PEM format)"
+                      rows={4}
+                      className="w-full px-4 py-2.5 border border-gray-200 rounded-lg font-['Inter',sans-serif] text-sm text-[#0f1629] placeholder:text-[#94a3b8] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/20 focus:border-[#2563eb] bg-white font-mono"
+                    />
+                  </div>
+                )}
+                <div>
+                  <label className="block font-['Inter',sans-serif] text-sm font-medium text-[#0f1629] mb-1.5">
+                    Branch
+                  </label>
+                  <input
+                    type="text"
+                    value={branch}
+                    onChange={(e) => setBranch(e.target.value)}
+                    placeholder="main"
+                    className="w-full px-4 py-2.5 border border-gray-200 rounded-lg font-['Inter',sans-serif] text-sm text-[#0f1629] placeholder:text-[#94a3b8] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/20 focus:border-[#2563eb] bg-white"
+                  />
+                </div>
+              </>
+            ) : (
+              /* Public Repository fields */
+              <>
+                <div>
+                  <label className="block font-['Inter',sans-serif] text-sm font-medium text-[#0f1629] mb-1.5">
+                    Repository URL
+                  </label>
+                  <input
+                    type="text"
+                    value={repoUrl}
+                    onChange={(e) => setRepoUrl(e.target.value)}
+                    placeholder="https://github.com/user/repo"
+                    className="w-full px-4 py-2.5 border border-gray-200 rounded-lg font-['Inter',sans-serif] text-sm text-[#0f1629] placeholder:text-[#94a3b8] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/20 focus:border-[#2563eb] bg-white"
+                  />
+                </div>
+                <div>
+                  <label className="block font-['Inter',sans-serif] text-sm font-medium text-[#0f1629] mb-1.5">
+                    SSH Repository URL
+                  </label>
+                  <input
+                    type="text"
+                    value={sshUrl}
+                    onChange={(e) => setSshUrl(e.target.value)}
+                    placeholder="git@github.com:user/repo.git"
+                    className="w-full px-4 py-2.5 border border-gray-200 rounded-lg font-['Inter',sans-serif] text-sm text-[#0f1629] placeholder:text-[#94a3b8] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/20 focus:border-[#2563eb] bg-white"
+                  />
+                </div>
+                <div>
+                  <label className="block font-['Inter',sans-serif] text-sm font-medium text-[#0f1629] mb-1.5">
+                    Access Token (Optional)
+                  </label>
+                  <input
+                    type="password"
+                    value={accessToken}
+                    onChange={(e) => setAccessToken(e.target.value)}
+                    placeholder="••••••••"
+                    className="w-full px-4 py-2.5 border border-gray-200 rounded-lg font-['Inter',sans-serif] text-sm text-[#0f1629] placeholder:text-[#94a3b8] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/20 focus:border-[#2563eb] bg-white"
+                  />
+                  <p className="mt-1.5 text-xs text-[#64748b] font-['Inter',sans-serif]">
+                    For private repositories or rate limit increases.
+                  </p>
+                </div>
+                <div>
+                  <label className="block font-['Inter',sans-serif] text-sm font-medium text-[#0f1629] mb-1.5">
+                    Branch
+                  </label>
+                  <input
+                    type="text"
+                    value={branch}
+                    onChange={(e) => setBranch(e.target.value)}
+                    placeholder="main"
+                    className="w-full px-4 py-2.5 border border-gray-200 rounded-lg font-['Inter',sans-serif] text-sm text-[#0f1629] placeholder:text-[#94a3b8] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/20 focus:border-[#2563eb] bg-white"
+                  />
+                </div>
+              </>
+            )}
+          </div>
+
+          {/* Processing Level — KPI-style cards (first screenshot) */}
+          <div className="mt-8">
+            <h2 className="font-['Poppins',sans-serif] font-semibold text-[#0f1629] text-lg mb-2">
+              Processing Level
+            </h2>
+            <p className="text-[#64748b] text-sm mb-4 font-['Inter',sans-serif]">
+              Select the depth and comprehensiveness of code analysis and fixes.
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {(
+                [
+                  {
+                    id: "low" as const,
+                    title: "Low",
+                    desc: "Fast processing with essential fixes only",
+                    time: "5-10 minutes",
+                    Icon: Zap,
+                  },
+                  {
+                    id: "medium" as const,
+                    title: "Medium",
+                    desc: "Balanced processing with standard fixes and organization",
+                    time: "10-18 minutes",
+                    Icon: Activity,
+                  },
+                  {
+                    id: "high" as const,
+                    title: "High",
+                    desc: "Comprehensive deep analysis with maximum fixes and optimizations",
+                    time: "20-30 minutes",
+                    Icon: Target,
+                  },
+                ]
+              ).map((opt) => {
+                const Icon = opt.Icon;
+                const isSelected = processingLevel === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setProcessingLevel(opt.id)}
+                    className={`text-left p-5 rounded-xl border-2 transition-all bg-white ${
+                      isSelected
+                        ? "border-[#2563eb] bg-[#2563eb]/5"
+                        : "border-gray-200 hover:border-gray-300"
+                    }`}
+                  >
+                    <div
+                      className={`w-10 h-10 rounded-lg flex items-center justify-center mb-3 ${
+                        isSelected ? "bg-[#2563eb]/15 text-[#2563eb]" : "bg-gray-100 text-[#94a3b8]"
+                      }`}
+                    >
+                      <Icon size={20} />
+                    </div>
+                    <span className="font-['Poppins',sans-serif] font-medium text-[#0f1629] block mb-1.5">
+                      {opt.title}
+                    </span>
+                    <span className="font-['Inter',sans-serif] text-sm text-[#64748b] block mb-1">
+                      {opt.desc}
+                    </span>
+                    <span className="font-['Inter',sans-serif] text-xs text-[#94a3b8]">
+                      {opt.time}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Execution Settings */}
+          <div className="mt-8 bg-white border border-gray-100 rounded-xl p-6 space-y-4">
+            <h2 className="font-['Poppins',sans-serif] font-semibold text-[#0f1629] text-lg">
+              Execution Settings
+            </h2>
+            <div>
+              <label className="block font-['Inter',sans-serif] text-sm font-medium text-[#0f1629] mb-1.5">
+                Target Branch for Changes
+              </label>
+              <select
+                value={targetBranch}
+                onChange={(e) => setTargetBranch(e.target.value as "same" | "new")}
+                className="w-full max-w-md px-4 py-2.5 border border-gray-200 rounded-lg font-['Inter',sans-serif] text-sm text-[#0f1629] focus:outline-none focus:ring-2 focus:ring-[#0f7c41]/20 focus:border-[#0f7c41]"
+              >
+                <option value="same">Same branch</option>
+                <option value="new">New branch</option>
+              </select>
+            </div>
+            {targetBranch === "new" && (
+              <div>
+                <label className="block font-['Inter',sans-serif] text-sm font-medium text-[#0f1629] mb-1.5">
+                  New Branch Name
+                </label>
+                <input
+                  type="text"
+                  value={newBranchName}
+                  onChange={(e) => setNewBranchName(e.target.value)}
+                  placeholder={`e.g. ${branch}-processed`}
+                  className="w-full max-w-md px-4 py-2.5 border border-gray-200 rounded-lg font-['Inter',sans-serif] text-sm text-[#0f1629] placeholder:text-[#94a3b8] focus:outline-none focus:ring-2 focus:ring-[#0f7c41]/20 focus:border-[#0f7c41]"
+                />
+              </div>
+            )}
+            <div>
+              <label className="block font-['Inter',sans-serif] text-sm font-medium text-[#0f1629] mb-1.5">
+                Commit Message
+              </label>
+              <input
+                type="text"
+                value={commitMessage}
+                onChange={(e) => setCommitMessage(e.target.value)}
+                placeholder="Auto fix and organize code"
+                className="w-full max-w-md px-4 py-2.5 border border-gray-200 rounded-lg font-['Inter',sans-serif] text-sm text-[#0f1629] placeholder:text-[#94a3b8] focus:outline-none focus:ring-2 focus:ring-[#0f7c41]/20 focus:border-[#0f7c41]"
+              />
+            </div>
+          </div>
+
+          {/* Start Repository Processing */}
+          <div className="mt-6">
+            <button
+              type="button"
+              onClick={() => void handleStartRepositoryProcessing()}
+              disabled={repoLoading}
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-['Poppins',sans-serif] font-medium text-white text-base transition-opacity hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed bg-[#2563eb]"
+            >
+              {repoLoading ? (
+                <>
+                  <Sparkles size={20} className="animate-pulse" />
+                  Processing…
+                </>
+              ) : (
+                <>
+                  <Sparkles size={20} />
+                  Start Repository Processing
+                </>
+              )}
+            </button>
+            {repoError && (
+              <p className="mt-3 text-sm text-red-600 font-['Inter',sans-serif]">
+                {repoError}
+              </p>
+            )}
+            {repoResult && !repoError && (
+              <div className="mt-4 rounded-xl border border-emerald-100 bg-emerald-50/80 px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <div className="flex items-start gap-3">
+                  <div className="mt-0.5 flex h-8 w-8 items-center justify-center rounded-full bg-emerald-500 text-white">
+                    <CheckCircle2 size={18} />
+                  </div>
+                  <div className="text-sm font-['Inter',sans-serif]">
+                    <p className="font-semibold text-emerald-900">
+                      {repoResult.message || "Processed: Auto‑fix + Organize and pushed"}
+                    </p>
+                    <p className="text-xs text-emerald-800/90 mt-0.5">
+                      Repository <span className="font-mono break-all">{repoResult.repository}</span> · Branch{" "}
+                      <span className="font-mono">{repoResult.branch}</span>{" "}
+                      → <span className="font-mono">{repoResult.target_branch}</span>
+                    </p>
+                  </div>
+                </div>
+                {repoResult.download_url && (
+                  <a
+                    href={repoResult.download_url}
+                    download={repoResult.filename ?? "processed.zip"}
+                    className="inline-flex items-center justify-center rounded-lg bg-emerald-600 px-4 py-2 text-sm font-['Inter',sans-serif] font-semibold text-white shadow-sm hover:bg-emerald-700 transition-colors"
+                  >
+                    Download processed zip
+                  </a>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Processing Steps Preview */}
+          <div className="mt-8 bg-white border border-gray-100 rounded-xl p-6">
+            <h2 className="font-['Poppins',sans-serif] font-semibold text-[#0f1629] text-lg mb-4 flex items-center gap-2">
+              <div className="w-8 h-8 rounded-full flex items-center justify-center bg-[#0f7c41]/10 text-[#0f7c41]">
+                <CheckCircle2 size={18} />
+              </div>
+              Processing Steps Preview
+            </h2>
+            {/* Progress bar */}
+            <div className="mb-4">
+              <div className="h-2 rounded-full bg-gray-100 overflow-hidden">
+                <div
+                  className="h-2 rounded-full bg-[#0f7c41] transition-all duration-500"
+                  style={{ width: `${repoProgress}%` }}
+                />
+              </div>
+              <p className="mt-2 text-xs font-['Inter',sans-serif] text-[#64748b]">
+                {repoLoading
+                  ? `Step ${repoStepIndex + 1} of ${repoProcessingSteps.length} · ${repoProcessingSteps[repoStepIndex]}`
+                  : repoResult
+                    ? "Processing complete."
+                    : "Ready to start processing."}
+              </p>
+            </div>
+
+            {/* Step chips */}
+            <div className="flex flex-wrap gap-3">
+              {repoProcessingSteps.map((step, index) => {
+                const isDone = repoResult != null || index < repoStepIndex;
+                const isActive = repoLoading && index === repoStepIndex;
+                return (
+                  <div
+                    key={step}
+                    className={`flex items-center gap-2 px-4 py-2.5 border rounded-xl font-['Inter',sans-serif] text-sm font-medium ${
+                      isDone
+                        ? "bg-[#0f7c41]/10 border-[#0f7c41]/30 text-[#0f1629]"
+                        : isActive
+                          ? "bg-[#e0f2fe] border-[#38bdf8] text-[#0f172a]"
+                          : "bg-gray-50 border-gray-200 text-[#64748b]"
+                    }`}
+                  >
+                    <div
+                      className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${
+                        isDone
+                          ? "bg-[#0f7c41] text-white"
+                          : isActive
+                            ? "bg-white text-[#0f7c41] border border-[#0f7c41]/40 animate-pulse"
+                            : "bg-white text-[#94a3b8] border border-gray-200"
+                      }`}
+                    >
+                      <CheckCircle2 size={14} strokeWidth={2.5} />
+                    </div>
+                    {step}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+            </>
+          )}
+        </main>
+      </div>
+    </div>
+  );
+}
