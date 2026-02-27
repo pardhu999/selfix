@@ -807,8 +807,8 @@ function Text7() {
 
 function Container21() {
   return (
-    <div className="relative bg-[rgba(255,255,255,0.5)] flex gap-[8px] h-[56.625px] items-center px-[12.8px] py-[0.8px] rounded-[16px]" data-name="Container">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[16px] border-[0.8px] border-[rgba(0,0,0,0.04)] border-solid" />
+    <div className="absolute bg-[rgba(255,255,255,0.5)] content-stretch flex gap-[8px] h-[56.625px] items-center left-0 px-[12.8px] py-[0.8px] rounded-[16px] top-0 w-[118.9px]" data-name="Container">
+      <div aria-hidden="true" className="absolute border-[0.8px] border-[rgba(0,0,0,0.04)] border-solid inset-0 pointer-events-none rounded-[16px]" />
       <Icon6 />
       <Text7 />
     </div>
@@ -852,8 +852,8 @@ function Text8() {
 
 function Container22() {
   return (
-    <div className="relative bg-[rgba(255,255,255,0.5)] flex gap-[8px] h-[56.625px] items-center px-[12.8px] py-[0.8px] rounded-[16px]" data-name="Container">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[16px] border-[0.8px] border-[rgba(0,0,0,0.04)] border-solid" />
+    <div className="absolute bg-[rgba(255,255,255,0.5)] content-stretch flex gap-[8px] h-[56.625px] items-center left-[379.9px] pl-[12.8px] pr-[0.8px] py-[0.8px] rounded-[16px] top-0 w-[118.9px]" data-name="Container">
+      <div aria-hidden="true" className="absolute border-[0.8px] border-[rgba(0,0,0,0.04)] border-solid inset-0 pointer-events-none rounded-[16px]" />
       <Icon7 />
       <Text8 />
     </div>
@@ -884,8 +884,8 @@ function Text9() {
 
 function Container23() {
   return (
-    <div className="relative bg-[rgba(255,255,255,0.5)] flex gap-[8px] h-[56.625px] items-center px-[12.8px] py-[0.8px] rounded-[16px]" data-name="Container">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[16px] border-[0.8px] border-[rgba(0,0,0,0.04)] border-solid" />
+    <div className="absolute bg-[rgba(255,255,255,0.5)] content-stretch flex gap-[8px] h-[56.625px] items-center left-[759.8px] pl-[12.8px] pr-[0.8px] py-[0.8px] rounded-[16px] top-0 w-[118.9px]" data-name="Container">
+      <div aria-hidden="true" className="absolute border-[0.8px] border-[rgba(0,0,0,0.04)] border-solid inset-0 pointer-events-none rounded-[16px]" />
       <Icon8 />
       <Text9 />
     </div>
@@ -916,8 +916,8 @@ function Text10() {
 
 function Container24() {
   return (
-    <div className="relative bg-[rgba(255,255,255,0.5)] flex gap-[8px] h-[56.625px] items-center px-[12.8px] py-[0.8px] rounded-[16px]" data-name="Container">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[16px] border-[0.8px] border-[rgba(0,0,0,0.04)] border-solid" />
+    <div className="absolute bg-[rgba(255,255,255,0.5)] content-stretch flex gap-[8px] h-[56.625px] items-center left-[1139.7px] pl-[12.8px] pr-[0.8px] py-[0.8px] rounded-[16px] top-0 w-[118.9px]" data-name="Container">
+      <div aria-hidden="true" className="absolute border-[0.8px] border-[rgba(0,0,0,0.04)] border-solid inset-0 pointer-events-none rounded-[16px]" />
       <Icon9 />
       <Text10 />
     </div>
@@ -926,7 +926,7 @@ function Container24() {
 
 function Container20() {
   return (
-    <div className="flex h-[57px] w-full items-center justify-center gap-4" data-name="Container">
+    <div className="h-[57px] relative shrink-0 w-full" data-name="Container">
       <Container21 />
       <Container22 />
       <Container23 />

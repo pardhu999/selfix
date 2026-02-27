@@ -874,7 +874,6 @@ export default function Hero() {
   return (
     <div className="bg-gradient-to-b content-stretch flex flex-col from-[#f5f6ff] items-start justify-between overflow-clip px-[48px] py-[68px] relative rounded-[24px] size-full to-[rgba(245,246,255,0)]" data-name="Hero">
       <MainContent />
-      <Container20 />
       <BackgroundVector />
     </div>
   );

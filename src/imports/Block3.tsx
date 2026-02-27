@@ -7,6 +7,7 @@ import {
   imgFaviconReplaceMe,
   imgImage,
 } from "../assets/placeholders";
+import useCasesImage from "../assets/Use Cases Container (1).png";
 import { imgTitle, imgTitle1, imgGroup } from "./svg-qpg3p";
 
 function Frame() {
@@ -2896,14 +2897,15 @@ function Container14() {
 
 function UseCasesContainer3() {
   return (
-    <div className="backdrop-blur-[2px] bg-[#f3f3f3] content-stretch flex flex-col gap-[104px] h-[485px] items-center justify-end overflow-clip px-[32px] py-[40px] relative rounded-[12px] shrink-0 w-[668px]" data-name="Use Cases Container">
-      <div className="absolute flex h-[1284.582px] items-center justify-center left-[-338.74px] top-[-379.62px] w-[1333.374px]" style={{ "--transform-inner-width": "1185", "--transform-inner-height": "43" } as React.CSSProperties}>
-        <div className="flex-none rotate-[27.31deg]">
-          <ImageContainer2 />
-        </div>
-      </div>
-      <Title1 />
-      <Container14 />
+    <div
+      className="backdrop-blur-[2px] bg-[#f3f3f3] content-stretch flex items-center justify-center overflow-hidden rounded-[12px] shrink-0 w-[668px] h-[485px]"
+      data-name="Use Cases Container"
+    >
+      <img
+        src={useCasesImage}
+        alt="Secure Data Handling"
+        className="w-full h-full object-cover rounded-[12px]"
+      />
     </div>
   );
 }
