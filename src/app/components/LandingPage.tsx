@@ -23,7 +23,7 @@ function Header() {
           {/* Logo */}
           <div className="flex items-center gap-0.5 shrink-0">
             <span className="font-['Poppins',sans-serif] font-bold text-2xl text-[#0f7c41] tracking-tight">Self</span>
-            <span className="font-['Poppins',sans-serif] font-medium text-2xl text-[#393939] tracking-tight">fix</span>
+            <span className="font-['Poppins',sans-serif] font-medium text-2xl text-[#393939] tracking-tight">ix</span>
           </div>
 
           {/* Desktop nav */}
@@ -418,7 +418,7 @@ function BeforeAfterSection() {
     <section className="max-w-[1360px] mx-auto px-4 sm:px-8 lg:px-12 py-8 sm:py-12 lg:py-16">
       <div className="bg-white rounded-3xl border border-gray-200 shadow-sm p-6 sm:p-8 lg:p-10">
         <h3 className="text-center font-['Inter',sans-serif] font-bold text-[#0f1629] text-xl sm:text-2xl mb-8">
-          What Selffix transforms
+          What Selfix transforms
         </h3>
         <div className="flex flex-col md:flex-row items-stretch gap-6 md:gap-4">
           {/* Before */}
@@ -449,7 +449,7 @@ function BeforeAfterSection() {
                 <path d="M4 10H16M10 4l6 6-6 6" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </div>
-            <span className="text-[#94a3b8] text-xs font-['Inter',sans-serif]">Selffix</span>
+            <span className="text-[#94a3b8] text-xs font-['Inter',sans-serif]">Selfix</span>
           </div>
 
           {/* After */}
@@ -521,7 +521,7 @@ function HowItWorksSection() {
   const steps = [
     { num: "01", title: "Upload Project", desc: "Drop your entire codebase — zip file, GitHub repo, or paste a directory. Any language, any size." },
     { num: "02", title: "AI Scan & Analyze", desc: "Our multi-layer engine maps your structure, detects all issues and security vulnerabilities instantly." },
-    { num: "03", title: "Autonomous Repair", desc: "Selffix applies 100+ fix categories: syntax, types, imports, security patches, dead code removal." },
+    { num: "03", title: "Autonomous Repair", desc: "Selfix applies 100+ fix categories: syntax, types, imports, security patches, dead code removal." },
     { num: "04", title: "Production Ready", desc: "Receive a fully structured, cleaned, and documented codebase — ready to ship with one click." },
   ];
 
@@ -597,7 +597,7 @@ function LanguageSupportSection() {
           Language &amp; Framework Support
         </h2>
         <p className="font-['Inter',sans-serif] text-[#64748b] text-base sm:text-lg leading-relaxed max-w-xl">
-          Selffix supports the most popular languages and frameworks out of the box.
+          Selfix supports the most popular languages and frameworks out of the box.
         </p>
       </div>
 
@@ -680,13 +680,13 @@ const testimonials = [
     img: imgUnsplash2EdIxO2LkI1,
     name: "Sarah Mitchell",
     role: "Senior Software Engineer",
-    text: "Selffix restructured our 3-year-old monolith in under an hour. It caught security vulnerabilities we didn't even know existed and organized everything exactly as we'd have wanted done by hand.",
+    text: "Selfix restructured our 3-year-old monolith in under an hour. It caught security vulnerabilities we didn't even know existed and organized everything exactly as we'd have wanted done by hand.",
   },
   {
     img: imgUnsplash2EdIxO2LkI2,
     name: "James Park",
     role: "CTO, FinTech Startup",
-    text: "We integrated Selffix into our CI pipeline and it now acts as an autonomous code hygiene agent. Our technical debt backlog dropped by 80% in the first month.",
+    text: "We integrated Selfix into our CI pipeline and it now acts as an autonomous code hygiene agent. Our technical debt backlog dropped by 80% in the first month.",
   },
   {
     img: imgProfileImage,
@@ -784,8 +784,8 @@ function Footer() {
         {/* Logo + divider */}
         <div className="flex items-center gap-4 mb-10">
           <div className="flex items-center gap-0.5 shrink-0">
-            <span className="font-['Poppins',sans-serif] font-bold text-xl text-[#0f7c41] tracking-tight">ai</span>
-            <span className="font-['Poppins',sans-serif] font-medium text-xl text-[#393939] tracking-tight">agent</span>
+            <span className="font-['Poppins',sans-serif] font-bold text-xl text-[#0f7c41] tracking-tight">Self</span>
+            <span className="font-['Poppins',sans-serif] font-medium text-xl text-[#393939] tracking-tight">ix</span>
           </div>
           <div className="flex-1 h-px bg-[#ECEEF4]" />
         </div>
@@ -824,7 +824,7 @@ function Footer() {
           <div className="absolute top-0 left-1/2 -translate-x-1/2 h-px w-40 bg-[#0F7C41]" />
         </div>
         <p className="text-center font-['Poppins',sans-serif] text-[#94a3b8] text-xs">
-          © 2025 Selffix. All rights reserved.
+          © 2025 Selfix. All rights reserved.
         </p>
       </div>
     </footer>

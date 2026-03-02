@@ -19,7 +19,7 @@ function Logo() {
   return (
     <div className="content-stretch flex gap-[4px] items-center leading-[1.02] not-italic relative shrink-0 text-[24px] tracking-[-0.48px] w-[146px]" data-name="Logo">
       <p className="font-['Poppins:Bold',sans-serif] relative shrink-0 text-[#0f7c41]">Self</p>
-      <p className="font-['Poppins:Medium',sans-serif] relative shrink-0 text-[#393939]">fix</p>
+      <p className="font-['Poppins:Medium',sans-serif] relative shrink-0 text-[#393939]">ix</p>
     </div>
   );
 }
@@ -93,7 +93,7 @@ function TextGroup() {
         <span className="leading-[1.02] text-[#169152]">Broken Code</span>
         <span className="leading-[1.02]">{` Into Production‑Ready Software`}</span>
       </p>
-      <p className="font-['Inter:Regular',sans-serif] font-normal leading-[31.5px] min-w-full relative shrink-0 text-[#64748b] text-[18px] w-[min-content]">Selffix scans, repairs, secures, and restructures entire codebases in minutes using multi-layer AI.</p>
+      <p className="font-['Inter:Regular',sans-serif] font-normal leading-[31.5px] min-w-full relative shrink-0 text-[#64748b] text-[18px] w-[min-content]">Selfix scans, repairs, secures, and restructures entire codebases in minutes using multi-layer AI.</p>
     </div>
   );
 }
@@ -6183,7 +6183,7 @@ function Heading8() {
 function Paragraph28() {
   return (
     <div className="absolute h-[69.014px] left-[309.39px] top-[142.05px] w-[676.056px]" data-name="Paragraph">
-      <p className="-translate-x-1/2 absolute font-['Inter:Regular',sans-serif] font-normal leading-[34.507px] left-[338.47px] not-italic text-[#64748b] text-[19.718px] text-center top-[-1.17px] w-[654.929px] whitespace-pre-wrap">Selffix supports the most popular languages and frameworks out of the box.</p>
+      <p className="-translate-x-1/2 absolute font-['Inter:Regular',sans-serif] font-normal leading-[34.507px] left-[338.47px] not-italic text-[#64748b] text-[19.718px] text-center top-[-1.17px] w-[654.929px] whitespace-pre-wrap">Selfix supports the most popular languages and frameworks out of the box.</p>
     </div>
   );
 }

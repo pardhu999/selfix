@@ -61,7 +61,7 @@ export function AuthPage() {
           {/* Logo */}
           <div className="flex items-center gap-1 mb-6 sm:mb-8 font-['Poppins',sans-serif]" style={{ letterSpacing: "-0.48px" }}>
             <span className="text-[#0f7c41] text-xl sm:text-2xl" style={{ fontWeight: 700 }}>Self</span>
-            <span className="text-[#393939] text-xl sm:text-2xl" style={{ fontWeight: 500 }}>fix</span>
+            <span className="text-[#393939] text-xl sm:text-2xl" style={{ fontWeight: 500 }}>ix</span>
           </div>
 
           {/* Title */}
