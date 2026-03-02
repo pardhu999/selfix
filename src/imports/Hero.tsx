@@ -10,7 +10,7 @@ function TextGroup() {
         <span className="leading-[1.02] text-[#169152]">Broken Code</span>
         <span className="leading-[1.02]">{` Into Production‑Ready Software`}</span>
       </p>
-      <p className="font-['Inter:Regular',sans-serif] font-normal leading-[31.5px] min-w-full relative shrink-0 text-[#64748b] text-[18px] w-[min-content]">Selffix scans, repairs, secures, and restructures entire codebases in minutes using multi-layer AI.</p>
+      <p className="font-['Inter:Regular',sans-serif] font-normal leading-[31.5px] min-w-full relative shrink-0 text-[#64748b] text-[18px] w-[min-content]">Selfix scans, repairs, secures, and restructures entire codebases in minutes using multi-layer AI.</p>
     </div>
   );
 }

@@ -1,20 +1,46 @@
+const BASE_URL = 'http://20.81.84.111';
+
+// ----- Centralized Authorization -----
+
+let authBearerToken: string | null = null;
+
 /**
- * API base URL. Override via Vite env `VITE_API_BASE_URL` if needed.
+ * Set the bearer token for all authenticated API calls. Call after login with
+ * the `bearer_token` or `token` from LoginResponse.
  */
-const getBaseUrl = (): string => {
-  try {
-    const meta = import.meta as unknown as { env?: Record<string, string | undefined> };
-    const url = meta?.env?.VITE_API_BASE_URL;
-    if (typeof url === "string" && url) return url.replace(/\/$/, "");
-  } catch {
-    // ignore, fall back to default
+export function setAuthToken(token: string | null): void {
+  authBearerToken = token
+    ? token.startsWith('Bearer ') ? token : `Bearer ${token}`
+    : null;
+}
+
+/**
+ * Clear the stored token. Call on logout.
+ */
+export function clearAuthToken(): void {
+  authBearerToken = null;
+}
+
+/**
+ * Return the current bearer token (or null). Useful for persistence (e.g. localStorage).
+ */
+export function getAuthToken(): string | null {
+  return authBearerToken;
+}
+
+/**
+ * Authenticated fetch: adds Authorization header when a token is set.
+ * Use for all APIs that require authentication; do not use for /login.
+ */
+async function fetchWithAuth(url: string, init: RequestInit = {}): Promise<Response> {
+  const headers = new Headers(init.headers);
+  if (authBearerToken) {
+    headers.set('Authorization', authBearerToken);
   }
-  return "http://20.81.84.111";
-};
+  return fetch(url, { ...init, headers });
+}
 
-export const API_BASE_URL = getBaseUrl();
-
-// ─── Repo process (public repository) ───────────────────────
+// ----- Types from backend responses -----
 
 export interface RepoProcessParams {
   repository_url: string;
@@ -71,6 +97,79 @@ export interface RepoProcessResponse {
   };
 }
 
+export interface LoginParams {
+  username: string;
+  password: string;
+}
+
+export interface LoginResponse {
+  status: string;
+  message: string;
+  bearer_token: string;
+  token: string;
+  expires_at: string;
+  token_type: string;
+}
+
+export interface LogoutResponse {
+  status: string;
+  message: string;
+}
+
+// ----- API functions -----
+
+export async function login(params: LoginParams): Promise<LoginResponse> {
+  const res = await fetch(`${BASE_URL}/login`, {
+    method: 'POST',
+    headers: {
+      'accept': 'application/json',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      username: params.username,
+      password: params.password,
+    }),
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    let message = `Login failed: ${res.status} ${res.statusText}`;
+    try {
+      const json = JSON.parse(text) as { detail?: string; message?: string };
+      message = json.detail ?? json.message ?? message;
+    } catch {
+      if (text) message = text;
+    }
+    throw new Error(message);
+  }
+
+  return (await res.json()) as LoginResponse;
+}
+
+export async function logout(bearerToken: string): Promise<LogoutResponse> {
+  const res = await fetch(`${BASE_URL}/logout`, {
+    method: 'POST',
+    headers: {
+      'accept': 'application/json',
+      'Authorization': bearerToken.startsWith('Bearer ') ? bearerToken : `Bearer ${bearerToken}`,
+    },
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    let message = `Logout failed: ${res.status} ${res.statusText}`;
+    try {
+      const json = JSON.parse(text) as { detail?: string; message?: string };
+      message = json.detail ?? json.message ?? message;
+    } catch {
+      if (text) message = text;
+    }
+    throw new Error(message);
+  }
+
+  return (await res.json()) as LogoutResponse;
+}
+
 /**
  * Call backend `POST /repo-process` as:
  *   /repo-process?repository_url=...&branch=...&target_branch=...&...
@@ -94,8 +193,8 @@ export async function repoProcess(params: RepoProcessParams): Promise<RepoProces
     search.set("commit_message", params.commit_message.trim());
   }
 
-  const url = `${API_BASE_URL}/repo-process?${search.toString()}`;
-  const res = await fetch(url, {
+  const url = `${BASE_URL}/repo-process?${search.toString()}`;
+  const res = await fetchWithAuth(url, {
     method: "POST",
     headers: { Accept: "application/json" },
   });
@@ -115,7 +214,7 @@ export async function repoProcess(params: RepoProcessParams): Promise<RepoProces
   return res.json() as Promise<RepoProcessResponse>;
 }
 
-// ─── Private repo (SSH) ─────────────────────────────────────
+// ----- Private repo (SSH) -----
 
 export interface PrivateRepoSshParams {
   ssh_repo_url: string;
@@ -198,8 +297,8 @@ export async function privateRepoSsh(
     body.commit_message = params.commit_message.trim();
   }
 
-  const url = `${API_BASE_URL}/private-repo-ssh`;
-  const res = await fetch(url, {
+  const url = `${BASE_URL}/private-repo-ssh`;
+  const res = await fetchWithAuth(url, {
     method: "POST",
     headers: {
       Accept: "application/json",
@@ -223,7 +322,7 @@ export async function privateRepoSsh(
   return res.json() as Promise<PrivateRepoSshResponse>;
 }
 
-// ─── ZIP process (ZIP file upload) ───────────────────────────
+// ----- ZIP process (ZIP file upload) -----
 
 export interface ZipProcessParams {
   auto_fix: boolean;
@@ -277,8 +376,8 @@ export async function zipProcess(
   const formData = new FormData();
   formData.append("file", file, file.name);
 
-  const url = `${API_BASE_URL}/zip-process?${search.toString()}`;
-  const res = await fetch(url, {
+  const url = `${BASE_URL}/zip-process?${search.toString()}`;
+  const res = await fetchWithAuth(url, {
     method: "POST",
     headers: { Accept: "application/json" },
     body: formData,
@@ -299,7 +398,7 @@ export async function zipProcess(
   return res.json() as Promise<ZipProcessResponse>;
 }
 
-// ─── Audit tiered (Score generator) ──────────────────────────
+// ----- Audit tiered (Score generator) -----
 
 export type AuditTieredSeverity = "high" | "medium" | "low";
 
@@ -348,8 +447,8 @@ export async function auditTiered(
   const formData = new FormData();
   formData.append("file", file, file.name);
 
-  const url = `${API_BASE_URL}/audit-tiered?${search.toString()}`;
-  const res = await fetch(url, {
+  const url = `${BASE_URL}/audit-tiered?${search.toString()}`;
+  const res = await fetchWithAuth(url, {
     method: "POST",
     headers: { Accept: "application/json" },
     body: formData,

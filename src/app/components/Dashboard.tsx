@@ -186,7 +186,7 @@ export function Dashboard() {
         <div className="flex items-center justify-between px-6 h-[65px] border-b border-gray-50 shrink-0">
           <div className="flex items-center gap-1.5 font-['Poppins',sans-serif]" style={{ letterSpacing: "-0.48px" }}>
             <span className="text-[22px]" style={{ fontWeight: 700 }}>
-              <span className="text-[#0f7c41]">self</span>
+              <span className="text-[#0f7c41]">Self</span>
               <span className="text-[#393939]">ix</span>
             </span>
             <span className="ml-2 text-[10px] bg-[#0f7c41]/10 text-[#0f7c41] px-2 py-0.5 rounded-full font-['Inter',sans-serif]" style={{ fontWeight: 600 }}>
