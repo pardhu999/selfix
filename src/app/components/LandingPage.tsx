@@ -263,52 +263,38 @@ function TechnologySection() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-        {/* Card 1 */}
-        <div className="bg-white border-2 border-[#e2e0eb] rounded-2xl p-6 sm:p-8 relative overflow-hidden">
-          <div className="absolute bottom-0 right-0 w-48 h-48 rounded-tl-[100px] bg-gradient-to-br from-[#f0fdf4] to-[#e0f2fe] opacity-60 pointer-events-none" />
+      <div className="grid grid-cols-1 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] gap-4 sm:gap-6">
+        {/* Card 1 – Unstructured Projects */}
+        <div className="bg-white border border-[#dde3ee] rounded-2xl p-6 sm:p-7 relative overflow-hidden">
+          <div className="absolute inset-y-0 right-0 w-1/3 bg-gradient-to-t from-[#ecf5ff] via-[#f5fbff] to-white opacity-70 pointer-events-none" />
           <div className="relative flex flex-col gap-5">
-            <span className="inline-block bg-white border border-gray-200 rounded-lg px-3 py-1.5 font-['Inter',sans-serif] font-semibold text-[#0f1629] text-sm w-fit shadow-sm">
+            <span className="inline-block bg-white border border-[#e2e8f0] rounded-lg px-3 py-1.5 font-['Inter',sans-serif] font-semibold text-[#0f1629] text-xs sm:text-sm w-fit shadow-[0_4px_12px_rgba(15,23,42,0.04)]">
               Unstructured Projects
             </span>
             <div className="flex items-baseline gap-3">
-              <span className="font-['Poppins',sans-serif] font-medium text-[#393939] text-7xl sm:text-8xl tracking-tight leading-none">1%</span>
-              <span className="font-['Poppins',sans-serif] text-[#64748b] text-sm leading-snug max-w-[120px]">of teams tackle structure intentionally</span>
+              <span className="font-['Poppins',sans-serif] font-medium text-[#111827] text-6xl sm:text-7xl tracking-tight leading-none">
+                1%
+              </span>
+              <span className="font-['Inter',sans-serif] text-[#64748b] text-xs sm:text-sm leading-snug">
+                bypassing website<br />blocks
+              </span>
             </div>
-            <div className="h-2 w-3/4 rounded-full bg-[#d1fae5]">
-              <div className="h-2 w-[6%] rounded-full bg-[#0f7c41]" />
+            <div className="h-[3px] w-3/4 rounded-full bg-[#e2f3ec]">
+              <div className="h-[3px] w-[6%] rounded-full bg-[#059669]" />
             </div>
-            <p className="text-[#64748b] text-sm font-['Inter',sans-serif] leading-relaxed">
-              Hard-to-navigate legacy systems with scattered files, inconsistent naming, and no clear architecture slow every developer down.
+            <p className="text-[#6b7280] text-xs sm:text-sm font-['Inter',sans-serif] leading-relaxed max-w-sm">
+              Hard to navigate legacy systems with scattered files, inconsistent naming, and no clear architecture.
             </p>
           </div>
         </div>
 
-        {/* Card 2 */}
-        <div className="bg-white border-2 border-[#e2e0eb] rounded-2xl p-6 sm:p-8 relative overflow-hidden">
-          <div
-            className="absolute -right-12 top-4 w-64 h-64 rounded-full opacity-15 pointer-events-none"
-            style={{ background: "radial-gradient(circle, #0f7c41, transparent 70%)", filter: "blur(40px)" }}
+        {/* Card 2 – replaced with provided Security image */}
+        <div className="rounded-3xl overflow-hidden border border-[#d1e5d6]">
+          <img
+            src="/src/assets/sec.png"
+            alt="Security"
+            className="w-full h-full object-cover"
           />
-          <div
-            className="absolute inset-0 opacity-[0.04] pointer-events-none"
-            style={{ backgroundImage: `url('${imgTexture}')`, backgroundSize: "235px 235px" }}
-          />
-          <div className="relative flex flex-col gap-5">
-            <span className="inline-block bg-[#f3f4f6] rounded-lg px-3 py-1.5 font-['Inter',sans-serif] font-semibold text-[#0f1629] text-sm w-fit">
-              Security Exposure
-            </span>
-            <div className="flex items-baseline gap-3">
-              <span className="font-['Poppins',sans-serif] font-medium text-[#393939] text-7xl sm:text-8xl tracking-tight leading-none">99%</span>
-              <span className="font-['Poppins',sans-serif] text-[#64748b] text-sm leading-snug max-w-[120px]">of codebases contain vulnerabilities</span>
-            </div>
-            <div className="h-2 w-3/4 rounded-full bg-[#f3f4f6]">
-              <div className="h-2 w-[98%] rounded-full bg-[#0f7c41]" />
-            </div>
-            <p className="text-[#64748b] text-sm font-['Inter',sans-serif] leading-relaxed">
-              Unsafe patterns in production code: hardcoded credentials, injection vulnerabilities, and outdated dependencies.
-            </p>
-          </div>
         </div>
       </div>
     </section>
@@ -418,7 +404,7 @@ function BeforeAfterSection() {
     <section className="max-w-[1360px] mx-auto px-4 sm:px-8 lg:px-12 py-8 sm:py-12 lg:py-16">
       <div className="bg-white rounded-3xl border border-gray-200 shadow-sm p-6 sm:p-8 lg:p-10">
         <h3 className="text-center font-['Inter',sans-serif] font-bold text-[#0f1629] text-xl sm:text-2xl mb-8">
-          What Selffix transforms
+          What Selfix transforms
         </h3>
         <div className="flex flex-col md:flex-row items-stretch gap-6 md:gap-4">
           {/* Before */}
@@ -449,7 +435,7 @@ function BeforeAfterSection() {
                 <path d="M4 10H16M10 4l6 6-6 6" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </div>
-            <span className="text-[#94a3b8] text-xs font-['Inter',sans-serif]">Selffix</span>
+            <span className="text-[#94a3b8] text-xs font-['Inter',sans-serif]">Selfix</span>
           </div>
 
           {/* After */}
@@ -483,6 +469,7 @@ function BeforeAfterSection() {
 
 // ─── How It Works ─────────────────────────────────────────────────────────────
 
+// The Figma Block3 section is designed at 1360 × 1178 px.
 // The Figma Block3 section is designed at 1360 × 1178 px.
 const BLOCK3_W = 1360;
 const BLOCK3_H = 1178;
@@ -519,10 +506,38 @@ function MultifunctionalToolSection() {
 
 function HowItWorksSection() {
   const steps = [
-    { num: "01", title: "Upload Project", desc: "Drop your entire codebase — zip file, GitHub repo, or paste a directory. Any language, any size." },
-    { num: "02", title: "AI Scan & Analyze", desc: "Our multi-layer engine maps your structure, detects all issues and security vulnerabilities instantly." },
-    { num: "03", title: "Autonomous Repair", desc: "Selffix applies 100+ fix categories: syntax, types, imports, security patches, dead code removal." },
-    { num: "04", title: "Production Ready", desc: "Receive a fully structured, cleaned, and documented codebase — ready to ship with one click." },
+    {
+      num: "01",
+      title: "Upload Project",
+      desc: "Upload your project archive — ZIP, TAR, or connect your repository directly.",
+      iconBg: "bg-[rgba(59,130,246,0.06)]",
+      iconColor: "text-[#3b82f6]",
+      bullets: [],
+    },
+    {
+      num: "02",
+      title: "Multi-Layer Analysis",
+      desc: "Pattern processing, structural analysis, and AI reasoning work together to understand your codebase.",
+      iconBg: "bg-[rgba(129,140,248,0.08)]",
+      iconColor: "text-[#6366f1]",
+      bullets: ["Pattern Processing", "Structural Analysis", "AI Reasoning"],
+    },
+    {
+      num: "03",
+      title: "Automated Repair",
+      desc: "Fixes are applied automatically — restructuring files, repairing imports, and resolving issues.",
+      iconBg: "bg-[rgba(34,197,94,0.08)]",
+      iconColor: "text-[#22c55e]",
+      bullets: [],
+    },
+    {
+      num: "04",
+      title: "Download Ready",
+      desc: "Get your production-ready project with a full report of all changes made.",
+      iconBg: "bg-[rgba(251,191,36,0.12)]",
+      iconColor: "text-[#f59e0b]",
+      bullets: [],
+    },
   ];
 
   return (
@@ -541,20 +556,51 @@ function HowItWorksSection() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
-        {steps.map((step, i) => (
+        {steps.map((step, index) => (
           <div
             key={step.num}
-            className="relative bg-white rounded-2xl border border-gray-200 p-5 sm:p-6 flex flex-col gap-4 shadow-sm hover:shadow-md transition-shadow"
+            className="relative bg-white/95 rounded-[1.5rem] border border-[rgba(148,163,184,0.35)] px-6 py-7 flex flex-col gap-4 shadow-[0_18px_45px_rgba(15,23,42,0.06)]"
           >
             {/* connector line on xl */}
-            {i < steps.length - 1 && (
-              <div className="hidden xl:block absolute top-9 -right-3 w-6 h-px bg-gradient-to-r from-[#8b5cf6] to-transparent" />
+            {index < steps.length - 1 && (
+              <div className="hidden xl:block absolute top-10 -right-6 w-10 h-px bg-gradient-to-r from-[rgba(148,163,184,0.4)] to-transparent" />
             )}
-            <div className="w-10 h-10 rounded-xl bg-[rgba(139,92,246,0.08)] flex items-center justify-center shrink-0">
-              <span className="font-['Inter',sans-serif] font-bold text-[#8b5cf6] text-sm">{step.num}</span>
+
+            {/* top row: icon + step number */}
+            <div className="flex items-start justify-between gap-3">
+              <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${step.iconBg}`}>
+                <span className={`text-xl ${step.iconColor}`}>
+                  ⬆
+                </span>
+              </div>
+              <div className="relative flex items-center gap-3">
+                <span className="font-['Inter',sans-serif] font-semibold text-[#cbd5f5] text-xl">
+                  {step.num}
+                </span>
+                {/* small horizontal divider to card edge */}
+                <div className="hidden xl:block w-6 h-px bg-[rgba(203,213,225,0.7)]" />
+              </div>
             </div>
-            <h3 className="font-['Inter',sans-serif] font-semibold text-[#0f1629] text-base sm:text-lg">{step.title}</h3>
-            <p className="font-['Inter',sans-serif] text-[#64748b] text-sm leading-relaxed">{step.desc}</p>
+
+            <div className="flex flex-col gap-2 mt-1">
+              <h3 className="font-['Inter',sans-serif] font-semibold text-[#0f1629] text-base sm:text-lg">
+                {step.title}
+              </h3>
+              <p className="font-['Inter',sans-serif] text-[#64748b] text-sm leading-relaxed">
+                {step.desc}
+              </p>
+            </div>
+
+            {step.bullets.length > 0 && (
+              <div className="mt-1 flex flex-col gap-1.5 text-xs text-[#9ca3af] font-['Inter',sans-serif]">
+                {step.bullets.map((item) => (
+                  <div key={item} className="flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#c4c6f5]" />
+                    <span>{item}</span>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         ))}
       </div>
@@ -597,7 +643,7 @@ function LanguageSupportSection() {
           Language &amp; Framework Support
         </h2>
         <p className="font-['Inter',sans-serif] text-[#64748b] text-base sm:text-lg leading-relaxed max-w-xl">
-          Selffix supports the most popular languages and frameworks out of the box.
+          Selfix supports the most popular languages and frameworks out of the box.
         </p>
       </div>
 
@@ -680,13 +726,13 @@ const testimonials = [
     img: imgUnsplash2EdIxO2LkI1,
     name: "Sarah Mitchell",
     role: "Senior Software Engineer",
-    text: "Selffix restructured our 3-year-old monolith in under an hour. It caught security vulnerabilities we didn't even know existed and organized everything exactly as we'd have wanted done by hand.",
+    text: "Selfix restructured our 3-year-old monolith in under an hour. It caught security vulnerabilities we didn't even know existed and organized everything exactly as we'd have wanted done by hand.",
   },
   {
     img: imgUnsplash2EdIxO2LkI2,
     name: "James Park",
     role: "CTO, FinTech Startup",
-    text: "We integrated Selffix into our CI pipeline and it now acts as an autonomous code hygiene agent. Our technical debt backlog dropped by 80% in the first month.",
+    text: "We integrated Selfix into our CI pipeline and it now acts as an autonomous code hygiene agent. Our technical debt backlog dropped by 80% in the first month.",
   },
   {
     img: imgProfileImage,
@@ -824,7 +870,7 @@ function Footer() {
           <div className="absolute top-0 left-1/2 -translate-x-1/2 h-px w-40 bg-[#0F7C41]" />
         </div>
         <p className="text-center font-['Poppins',sans-serif] text-[#94a3b8] text-xs">
-          © 2025 Selffix. All rights reserved.
+          © 2025 Selfix. All rights reserved.
         </p>
       </div>
     </footer>

@@ -93,7 +93,7 @@ function TextGroup() {
         <span className="leading-[1.02] text-[#169152]">Broken Code</span>
         <span className="leading-[1.02]">{` Into Production‑Ready Software`}</span>
       </p>
-      <p className="font-['Inter:Regular',sans-serif] font-normal leading-[31.5px] min-w-full relative shrink-0 text-[#64748b] text-[18px] w-[min-content]">Selffix scans, repairs, secures, and restructures entire codebases in minutes using multi-layer AI.</p>
+      <p className="font-['Inter:Regular',sans-serif] font-normal leading-[31.5px] min-w-full relative shrink-0 text-[#64748b] text-[18px] w-[min-content]">Selfix scans, repairs, secures, and restructures entire codebases in minutes using multi-layer AI.</p>
     </div>
   );
 }
@@ -190,11 +190,10 @@ function Giant() {
 
 function GrainDarkTexture1() {
   return (
-    <div className="absolute h-[551px] left-0 mix-blend-soft-light opacity-80 overflow-clip rounded-[20px] top-[-3px] w-[616px]" data-name="Grain-Dark-Texture">
-      <div className="absolute inset-[-0.91%_0_-0.55%_0]" data-name="Background Image">
-        <img alt="" className="absolute inset-0 max-w-none mix-blend-color-burn object-cover opacity-80 pointer-events-none size-full" src={imgBackgroundImage} />
-      </div>
-    </div>
+    <div
+      className="absolute h-[551px] left-0 mix-blend-soft-light opacity-80 overflow-clip rounded-[20px] top-[-3px] w-[616px]"
+      data-name="Grain-Dark-Texture"
+    />
   );
 }
 
@@ -2263,11 +2262,10 @@ function Giant1() {
 
 function GrainDarkTexture2() {
   return (
-    <div className="absolute h-[1059.958px] left-[-141.57px] mix-blend-soft-light opacity-80 overflow-clip rounded-[38.474px] top-[-94.33px] w-[1184.999px]" data-name="Grain-Dark-Texture">
-      <div className="absolute inset-[-0.91%_0_-0.55%_0]" data-name="Background Image">
-        <img alt="" className="absolute inset-0 max-w-none mix-blend-color-burn object-cover opacity-80 pointer-events-none size-full" src={imgBackgroundImage} />
-      </div>
-    </div>
+    <div
+      className="absolute h-[1059.958px] left-[-141.57px] mix-blend-soft-light opacity-80 overflow-clip rounded-[38.474px] top-[-94.33px] w-[1184.999px]"
+      data-name="Grain-Dark-Texture"
+    />
   );
 }
 
@@ -3323,11 +3321,10 @@ function Giant2() {
 
 function GrainDarkTexture3() {
   return (
-    <div className="absolute h-[1059.958px] left-[-176.43px] mix-blend-soft-light opacity-80 overflow-clip rounded-[38.474px] top-[-161.87px] w-[1184.999px]" data-name="Grain-Dark-Texture">
-      <div className="absolute inset-[-0.91%_0_-0.55%_0]" data-name="Background Image">
-        <img alt="" className="absolute inset-0 max-w-none mix-blend-color-burn object-cover opacity-80 pointer-events-none size-full" src={imgBackgroundImage} />
-      </div>
-    </div>
+    <div
+      className="absolute h-[1059.958px] left-[-176.43px] mix-blend-soft-light opacity-80 overflow-clip rounded-[38.474px] top-[-161.87px] w-[1184.999px]"
+      data-name="Grain-Dark-Texture"
+    />
   );
 }
 
@@ -4479,11 +4476,10 @@ function Giant3() {
 
 function GrainDarkTexture4() {
   return (
-    <div className="absolute h-[1059.958px] left-[-176.43px] mix-blend-soft-light opacity-80 overflow-clip rounded-[38.474px] top-[-161.87px] w-[1184.999px]" data-name="Grain-Dark-Texture">
-      <div className="absolute inset-[-0.91%_0_-0.55%_0]" data-name="Background Image">
-        <img alt="" className="absolute inset-0 max-w-none mix-blend-color-burn object-cover opacity-80 pointer-events-none size-full" src={imgBackgroundImage} />
-      </div>
-    </div>
+    <div
+      className="absolute h-[1059.958px] left-[-176.43px] mix-blend-soft-light opacity-80 overflow-clip rounded-[38.474px] top-[-161.87px] w-[1184.999px]"
+      data-name="Grain-Dark-Texture"
+    />
   );
 }
 
@@ -5145,11 +5141,10 @@ function Giant4() {
 
 function GrainDarkTexture5() {
   return (
-    <div className="absolute h-[1059.958px] left-[-176.43px] mix-blend-soft-light opacity-80 overflow-clip rounded-[38.474px] top-[-161.87px] w-[1184.999px]" data-name="Grain-Dark-Texture">
-      <div className="absolute inset-[-0.91%_0_-0.55%_0]" data-name="Background Image">
-        <img alt="" className="absolute inset-0 max-w-none mix-blend-color-burn object-cover opacity-80 pointer-events-none size-full" src={imgBackgroundImage} />
-      </div>
-    </div>
+    <div
+      className="absolute h-[1059.958px] left-[-176.43px] mix-blend-soft-light opacity-80 overflow-clip rounded-[38.474px] top-[-161.87px] w-[1184.999px]"
+      data-name="Grain-Dark-Texture"
+    />
   );
 }
 
@@ -5178,10 +5173,10 @@ function Container95() {
 function Container99() {
   return (
     <div className="absolute contents left-[-1px] top-[-179px]" data-name="Container">
-      <div className="absolute h-[509px] left-[-1px] mix-blend-plus-lighter opacity-60 top-[-179px] w-[506px]" data-name="Image">
+      <div className="absolute h-[509px] left-[-1px] top-[-179px] w-[506px]" data-name="Image">
         <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src={imgImage} />
       </div>
-      <div className="absolute h-[509px] left-[-1px] mix-blend-plus-lighter opacity-60 top-[-179px] w-[506px]" data-name="Image">
+      <div className="absolute h-[509px] left-[-1px] top-[-179px] w-[506px]" data-name="Image">
         <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src={imgImage} />
       </div>
     </div>
@@ -5528,7 +5523,7 @@ function Logo9() {
 
 function Container97() {
   return (
-    <div className="h-[137px] overflow-clip relative rounded-[16px] shrink-0 w-full" data-name="Container">
+    <div className="h-[120px] overflow-clip relative rounded-[16px] shrink-0 w-full" data-name="Container">
       <Container98 />
       <Container100 />
       <Kazakhstan />
@@ -5560,7 +5555,7 @@ function Container97() {
 
 function Container96() {
   return (
-    <div className="absolute content-stretch flex flex-col h-[137px] items-start left-[82px] top-[112px] w-[504px]" data-name="Container">
+    <div className="absolute content-stretch flex flex-col h-[120px] items-start left-[82px] top-[120px] w-[504px]" data-name="Container">
       <Container97 />
     </div>
   );
@@ -5609,7 +5604,6 @@ function UseCasesContainer4() {
           </svg>
         </div>
       </div>
-      <Container101 />
     </div>
   );
 }
@@ -6183,7 +6177,7 @@ function Heading8() {
 function Paragraph28() {
   return (
     <div className="absolute h-[69.014px] left-[309.39px] top-[142.05px] w-[676.056px]" data-name="Paragraph">
-      <p className="-translate-x-1/2 absolute font-['Inter:Regular',sans-serif] font-normal leading-[34.507px] left-[338.47px] not-italic text-[#64748b] text-[19.718px] text-center top-[-1.17px] w-[654.929px] whitespace-pre-wrap">Selffix supports the most popular languages and frameworks out of the box.</p>
+      <p className="-translate-x-1/2 absolute font-['Inter:Regular',sans-serif] font-normal leading-[34.507px] left-[338.47px] not-italic text-[#64748b] text-[19.718px] text-center top-[-1.17px] w-[654.929px] whitespace-pre-wrap">Selfix supports the most popular languages and frameworks out of the box.</p>
     </div>
   );
 }

@@ -71,20 +71,17 @@ function Giant() {
           </svg>
         </div>
       </div>
-      <div className="absolute h-[2381.492px] left-0 mix-blend-overlay top-[-134.09px] w-[1598.389px]" data-name="Texture">
-        <div aria-hidden="true" className="absolute bg-size-[252.09487080574036px_252.09487080574036px] bg-top-left inset-0 opacity-10 pointer-events-none" style={{ backgroundImage: `url('${imgTexture}')` }} />
-      </div>
+      <div className="absolute h-[2381.492px] left-0 top-[-134.09px] w-[1598.389px]" data-name="Texture" />
     </div>
   );
 }
 
 function GrainDarkTexture() {
   return (
-    <div className="absolute h-[1059.958px] left-[-141.57px] mix-blend-soft-light opacity-80 overflow-clip rounded-[38.474px] top-[-94.33px] w-[1184.999px]" data-name="Grain-Dark-Texture">
-      <div className="absolute inset-[-0.91%_0_-0.55%_0]" data-name="Background Image">
-        <img alt="" className="absolute inset-0 max-w-none mix-blend-color-burn object-cover opacity-80 pointer-events-none size-full" src={imgBackgroundImage} />
-      </div>
-    </div>
+    <div
+      className="absolute h-[1059.958px] left-[-141.57px] mix-blend-soft-light opacity-80 overflow-clip rounded-[38.474px] top-[-94.33px] w-[1184.999px]"
+      data-name="Grain-Dark-Texture"
+    />
   );
 }
 
@@ -1131,8 +1128,12 @@ function Giant1() {
           </svg>
         </div>
       </div>
-      <div className="absolute h-[2220px] left-0 mix-blend-overlay top-[-125px] w-[1490px]" data-name="Texture">
-        <div aria-hidden="true" className="absolute bg-size-[235px_235px] bg-top-left inset-0 opacity-10 pointer-events-none" style={{ backgroundImage: `url('${imgTexture}')` }} />
+      <div className="absolute h-[2220px] left-0 top-[-125px] w-[1490px]" data-name="Texture">
+        <div
+          aria-hidden="true"
+          className="absolute bg-size-[235px_235px] bg-top-left inset-0 opacity-10 pointer-events-none"
+          style={{ backgroundImage: `url('${imgTexture}')` }}
+        />
       </div>
     </div>
   );
@@ -1140,11 +1141,10 @@ function Giant1() {
 
 function GrainDarkTexture1() {
   return (
-    <div className="absolute h-[1059.958px] left-[-176.43px] mix-blend-soft-light opacity-80 overflow-clip rounded-[38.474px] top-[-161.87px] w-[1184.999px]" data-name="Grain-Dark-Texture">
-      <div className="absolute inset-[-0.91%_0_-0.55%_0]" data-name="Background Image">
-        <img alt="" className="absolute inset-0 max-w-none mix-blend-color-burn object-cover opacity-80 pointer-events-none size-full" src={imgBackgroundImage} />
-      </div>
-    </div>
+    <div
+      className="absolute h-[1059.958px] left-[-176.43px] mix-blend-soft-light opacity-80 overflow-clip rounded-[38.474px] top-[-161.87px] w-[1184.999px]"
+      data-name="Grain-Dark-Texture"
+    />
   );
 }
 
@@ -2287,20 +2287,17 @@ function Giant2() {
           </svg>
         </div>
       </div>
-      <div className="absolute h-[2389.754px] left-0 mix-blend-overlay top-[-134.56px] w-[1603.934px]" data-name="Texture">
-        <div aria-hidden="true" className="absolute bg-size-[252.96947360038757px_252.96947360038757px] bg-top-left inset-0 opacity-10 pointer-events-none" style={{ backgroundImage: `url('${imgTexture}')` }} />
-      </div>
+      <div className="absolute h-[2389.754px] left-0 top-[-134.56px] w-[1603.934px]" data-name="Texture" />
     </div>
   );
 }
 
 function GrainDarkTexture2() {
   return (
-    <div className="absolute h-[1059.958px] left-[-176.43px] mix-blend-soft-light opacity-80 overflow-clip rounded-[38.474px] top-[-161.87px] w-[1184.999px]" data-name="Grain-Dark-Texture">
-      <div className="absolute inset-[-0.91%_0_-0.55%_0]" data-name="Background Image">
-        <img alt="" className="absolute inset-0 max-w-none mix-blend-color-burn object-cover opacity-80 pointer-events-none size-full" src={imgBackgroundImage} />
-      </div>
-    </div>
+    <div
+      className="absolute h-[1059.958px] left-[-176.43px] mix-blend-soft-light opacity-80 overflow-clip rounded-[38.474px] top-[-161.87px] w-[1184.999px]"
+      data-name="Grain-Dark-Texture"
+    />
   );
 }
 
@@ -2954,20 +2951,17 @@ function Giant3() {
           </svg>
         </div>
       </div>
-      <div className="absolute h-[2220px] left-0 mix-blend-overlay top-[-125px] w-[1490px]" data-name="Texture">
-        <div aria-hidden="true" className="absolute bg-size-[235px_235px] bg-top-left inset-0 opacity-10 pointer-events-none" style={{ backgroundImage: `url('${imgTexture}')` }} />
-      </div>
+      <div className="absolute h-[2220px] left-0 top-[-125px] w-[1490px]" data-name="Texture" />
     </div>
   );
 }
 
 function GrainDarkTexture3() {
   return (
-    <div className="absolute h-[1059.958px] left-[-176.43px] mix-blend-soft-light opacity-80 overflow-clip rounded-[38.474px] top-[-161.87px] w-[1184.999px]" data-name="Grain-Dark-Texture">
-      <div className="absolute inset-[-0.91%_0_-0.55%_0]" data-name="Background Image">
-        <img alt="" className="absolute inset-0 max-w-none mix-blend-color-burn object-cover opacity-80 pointer-events-none size-full" src={imgBackgroundImage} />
-      </div>
-    </div>
+    <div
+      className="absolute h-[1059.958px] left-[-176.43px] mix-blend-soft-light opacity-80 overflow-clip rounded-[38.474px] top-[-161.87px] w-[1184.999px]"
+      data-name="Grain-Dark-Texture"
+    />
   );
 }
 
@@ -2996,10 +2990,10 @@ function Container16() {
 function Container20() {
   return (
     <div className="absolute contents left-[-1px] top-[-179px]" data-name="Container">
-      <div className="absolute h-[509px] left-[-1px] mix-blend-plus-lighter opacity-60 top-[-179px] w-[506px]" data-name="Image">
+      <div className="absolute h-[509px] left-[-1px] top-[-179px] w-[506px]" data-name="Image">
         <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src={imgImage} />
       </div>
-      <div className="absolute h-[509px] left-[-1px] mix-blend-plus-lighter opacity-60 top-[-179px] w-[506px]" data-name="Image">
+      <div className="absolute h-[509px] left-[-1px] top-[-179px] w-[506px]" data-name="Image">
         <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src={imgImage} />
       </div>
     </div>
@@ -3346,7 +3340,7 @@ function Logo8() {
 
 function Container18() {
   return (
-    <div className="h-[137px] overflow-clip relative rounded-[16px] shrink-0 w-full" data-name="Container">
+    <div className="h-[120px] overflow-clip relative rounded-[16px] shrink-0 w-full" data-name="Container">
       <Container19 />
       <Container21 />
       <Kazakhstan />
@@ -3378,7 +3372,7 @@ function Container18() {
 
 function Container17() {
   return (
-    <div className="absolute content-stretch flex flex-col h-[137px] items-start left-[82px] top-[112px] w-[504px]" data-name="Container">
+    <div className="absolute content-stretch flex flex-col h-[120px] items-start left-[82px] top-[120px] w-[504px]" data-name="Container">
       <Container18 />
     </div>
   );
@@ -3427,7 +3421,6 @@ function UseCasesContainer4() {
           </svg>
         </div>
       </div>
-      <Container22 />
     </div>
   );
 }

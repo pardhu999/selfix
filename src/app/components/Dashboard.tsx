@@ -171,9 +171,9 @@ export function Dashboard() {
 
   return (
     <div className="min-h-screen bg-[#f8fafc] flex">
-      {/* Mobile overlay — tap to close sidebar */}
+      {/* Mobile overlay — tap to close sidebar (no blur) */}
       {sidebarOpen && (
-        <div className="fixed inset-0 bg-black/20 backdrop-blur-sm z-40 lg:hidden" onClick={() => setSidebarOpen(false)} aria-hidden />
+        <div className="fixed inset-0 bg-black/30 z-40 lg:hidden" onClick={() => setSidebarOpen(false)} aria-hidden />
       )}
 
       {/* Sidebar — same structure, size, alignment and padding as FEATURES snippet */}

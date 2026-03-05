@@ -18,7 +18,7 @@ type AuthContextValue = {
 };
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
-const AUTH_STORAGE_KEY = "selffix_user";
+const AUTH_STORAGE_KEY = "selfix_user";
 
 type AuthProviderProps = {
   children: ReactNode;
