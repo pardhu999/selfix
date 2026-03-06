@@ -1,3 +1,4 @@
+import React from "react";
 import svgPaths from "./svg-lrie85ggsv";
 import {
   imgTexture,
@@ -7,8 +8,9 @@ import {
   imgFaviconReplaceMe,
   imgImage,
 } from "../assets/placeholders";
-import useCasesImage from "../assets/Use Cases Container (1).png";
 import { imgTitle, imgTitle1, imgGroup } from "./svg-qpg3p";
+
+const useCasesImage = imgImage;
 
 function Frame() {
   return (
@@ -3428,8 +3430,8 @@ function UseCasesContainer4() {
 function UseCasesContainer2() {
   return (
     <div className="content-stretch flex gap-[8px] h-[485px] items-start relative shrink-0 w-full" data-name="Use Cases Container">
-      <UseCasesContainer3 />
       <UseCasesContainer4 />
+      <UseCasesContainer3 />
     </div>
   );
 }
