@@ -263,52 +263,38 @@ function TechnologySection() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-        {/* Card 1 */}
-        <div className="bg-white border-2 border-[#e2e0eb] rounded-2xl p-6 sm:p-8 relative overflow-hidden">
-          <div className="absolute bottom-0 right-0 w-48 h-48 rounded-tl-[100px] bg-gradient-to-br from-[#f0fdf4] to-[#e0f2fe] opacity-60 pointer-events-none" />
+      <div className="grid grid-cols-1 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] gap-4 sm:gap-6">
+        {/* Card 1 – Unstructured Projects */}
+        <div className="bg-white border border-[#dde3ee] rounded-2xl p-6 sm:p-7 relative overflow-hidden">
+          <div className="absolute inset-y-0 right-0 w-1/3 bg-gradient-to-t from-[#ecf5ff] via-[#f5fbff] to-white opacity-70 pointer-events-none" />
           <div className="relative flex flex-col gap-5">
-            <span className="inline-block bg-white border border-gray-200 rounded-lg px-3 py-1.5 font-['Inter',sans-serif] font-semibold text-[#0f1629] text-sm w-fit shadow-sm">
+            <span className="inline-block bg-white border border-[#e2e8f0] rounded-lg px-3 py-1.5 font-['Inter',sans-serif] font-semibold text-[#0f1629] text-xs sm:text-sm w-fit shadow-[0_4px_12px_rgba(15,23,42,0.04)]">
               Unstructured Projects
             </span>
             <div className="flex items-baseline gap-3">
-              <span className="font-['Poppins',sans-serif] font-medium text-[#393939] text-7xl sm:text-8xl tracking-tight leading-none">1%</span>
-              <span className="font-['Poppins',sans-serif] text-[#64748b] text-sm leading-snug max-w-[120px]">of teams tackle structure intentionally</span>
+              <span className="font-['Poppins',sans-serif] font-medium text-[#111827] text-6xl sm:text-7xl tracking-tight leading-none">
+                1%
+              </span>
+              <span className="font-['Inter',sans-serif] text-[#64748b] text-xs sm:text-sm leading-snug">
+                bypassing website<br />blocks
+              </span>
             </div>
-            <div className="h-2 w-3/4 rounded-full bg-[#d1fae5]">
-              <div className="h-2 w-[6%] rounded-full bg-[#0f7c41]" />
+            <div className="h-[3px] w-3/4 rounded-full bg-[#e2f3ec]">
+              <div className="h-[3px] w-[6%] rounded-full bg-[#059669]" />
             </div>
-            <p className="text-[#64748b] text-sm font-['Inter',sans-serif] leading-relaxed">
-              Hard-to-navigate legacy systems with scattered files, inconsistent naming, and no clear architecture slow every developer down.
+            <p className="text-[#6b7280] text-xs sm:text-sm font-['Inter',sans-serif] leading-relaxed max-w-sm">
+              Hard to navigate legacy systems with scattered files, inconsistent naming, and no clear architecture.
             </p>
           </div>
         </div>
 
-        {/* Card 2 */}
-        <div className="bg-white border-2 border-[#e2e0eb] rounded-2xl p-6 sm:p-8 relative overflow-hidden">
-          <div
-            className="absolute -right-12 top-4 w-64 h-64 rounded-full opacity-15 pointer-events-none"
-            style={{ background: "radial-gradient(circle, #0f7c41, transparent 70%)", filter: "blur(40px)" }}
+        {/* Card 2 – replaced with provided Security image */}
+        <div className="rounded-3xl overflow-hidden border border-[#d1e5d6]">
+          <img
+            src="/src/assets/sec.png"
+            alt="Security"
+            className="w-full h-full object-cover"
           />
-          <div
-            className="absolute inset-0 opacity-[0.04] pointer-events-none"
-            style={{ backgroundImage: `url('${imgTexture}')`, backgroundSize: "235px 235px" }}
-          />
-          <div className="relative flex flex-col gap-5">
-            <span className="inline-block bg-[#f3f4f6] rounded-lg px-3 py-1.5 font-['Inter',sans-serif] font-semibold text-[#0f1629] text-sm w-fit">
-              Security Exposure
-            </span>
-            <div className="flex items-baseline gap-3">
-              <span className="font-['Poppins',sans-serif] font-medium text-[#393939] text-7xl sm:text-8xl tracking-tight leading-none">99%</span>
-              <span className="font-['Poppins',sans-serif] text-[#64748b] text-sm leading-snug max-w-[120px]">of codebases contain vulnerabilities</span>
-            </div>
-            <div className="h-2 w-3/4 rounded-full bg-[#f3f4f6]">
-              <div className="h-2 w-[98%] rounded-full bg-[#0f7c41]" />
-            </div>
-            <p className="text-[#64748b] text-sm font-['Inter',sans-serif] leading-relaxed">
-              Unsafe patterns in production code: hardcoded credentials, injection vulnerabilities, and outdated dependencies.
-            </p>
-          </div>
         </div>
       </div>
     </section>
@@ -517,13 +503,118 @@ function MultifunctionalToolSection() {
   );
 }
 
+// Icons for How It Works steps (same as second screenshot: upload, brain, wrench, download — white on colored rounded-square)
+const StepIcons = {
+  upload: (className?: string) => (
+    <svg className={className || "w-6 h-6"} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+      <polyline points="17 8 12 3 7 8" />
+      <line x1="12" y1="3" x2="12" y2="15" />
+    </svg>
+  ),
+  brain: (className?: string) => (
+    <svg className={className || "w-6 h-6"} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      {/* Human brain: two hemispheres with center and structure (Lucide-style) */}
+      <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v3a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z" />
+      <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v3a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z" />
+      <path d="M12 12v4M9.5 12h5M12 16v6" />
+    </svg>
+  ),
+  wrench: (className?: string) => (
+    <svg className={className || "w-6 h-6"} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+    </svg>
+  ),
+  download: (className?: string) => (
+    <svg className={className || "w-6 h-6"} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+      <polyline points="7 10 12 15 17 10" />
+      <line x1="12" y1="15" x2="12" y2="3" />
+    </svg>
+  ),
+};
+
+// Bullet icons for Multi-Layer Analysis card (magnifying glass, angle bracket, lightning)
+const BulletIcons = {
+  search: () => (
+    <svg className="w-3.5 h-3.5 text-[#6366f1] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="11" cy="11" r="8" />
+      <path d="m21 21-4.35-4.35" />
+    </svg>
+  ),
+  code: () => (
+    <svg className="w-3.5 h-3.5 text-[#6366f1] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="16 18 22 12 16 6" />
+      <polyline points="8 6 2 12 8 18" />
+    </svg>
+  ),
+  zap: () => (
+    <svg className="w-3.5 h-3.5 text-[#6366f1] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />
+    </svg>
+  ),
+};
+
 function HowItWorksSection() {
-  const steps = [
-    { num: "01", title: "Upload Project", desc: "Drop your entire codebase — zip file, GitHub repo, or paste a directory. Any language, any size." },
-    { num: "02", title: "AI Scan & Analyze", desc: "Our multi-layer engine maps your structure, detects all issues and security vulnerabilities instantly." },
-    { num: "03", title: "Autonomous Repair", desc: "Selfix applies 100+ fix categories: syntax, types, imports, security patches, dead code removal." },
-    { num: "04", title: "Production Ready", desc: "Receive a fully structured, cleaned, and documented codebase — ready to ship with one click." },
+  const steps: Array<{
+    num: string;
+    title: string;
+    desc: string;
+    iconBg: string;
+    iconStroke: string;
+    icon: keyof typeof StepIcons;
+    bullets: Array<{ label: string; icon: keyof typeof BulletIcons }>;
+  }> = [
+    {
+      num: "01",
+      title: "Upload Project",
+      desc: "Upload your project archive — ZIP, TAR, or connect your repository directly.",
+      iconBg: "bg-[#dbeafe]",
+      iconStroke: "#2563eb",
+      icon: "upload",
+      bullets: [],
+    },
+    {
+      num: "02",
+      title: "Multi-Layer Analysis",
+      desc: "Pattern processing, structural analysis, and AI reasoning work together to understand your codebase.",
+      iconBg: "bg-[#ede9fe]",
+      iconStroke: "#6366f1",
+      icon: "brain",
+      bullets: [
+        { label: "Pattern Processing", icon: "search" },
+        { label: "Structural Analysis", icon: "code" },
+        { label: "AI Reasoning", icon: "zap" },
+      ],
+    },
+    {
+      num: "03",
+      title: "Automated Repair",
+      desc: "Fixes are applied automatically — restructuring files, repairing imports, and resolving issues.",
+      iconBg: "bg-[#dcfce7]",
+      iconStroke: "#16a34a",
+      icon: "wrench",
+      bullets: [],
+    },
+    {
+      num: "04",
+      title: "Download Ready",
+      desc: "Get your production-ready project with a full report of all changes made.",
+      iconBg: "bg-[#fffbeb]",
+      iconStroke: "#d97706",
+      icon: "download",
+      bullets: [],
+    },
   ];
+
+  const renderStepIcon = (iconName: keyof typeof StepIcons, iconStroke: string) => {
+    const Icon = StepIcons[iconName];
+    return (
+      <span className="flex items-center justify-center [&_svg]:shrink-0" style={{ color: iconStroke }}>
+        {Icon("w-6 h-6")}
+      </span>
+    );
+  };
 
   return (
     <section className="max-w-[1360px] mx-auto px-4 sm:px-8 lg:px-12 py-16 sm:py-20 lg:py-24">
@@ -541,20 +632,50 @@ function HowItWorksSection() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
-        {steps.map((step, i) => (
+        {steps.map((step, index) => (
           <div
             key={step.num}
-            className="relative bg-white rounded-2xl border border-gray-200 p-5 sm:p-6 flex flex-col gap-4 shadow-sm hover:shadow-md transition-shadow"
+            className="relative bg-white rounded-[1.5rem] border border-[rgba(148,163,184,0.35)] px-6 py-7 flex flex-col gap-4 shadow-[0_18px_45px_rgba(15,23,42,0.06)]"
           >
-            {/* connector line on xl */}
-            {i < steps.length - 1 && (
-              <div className="hidden xl:block absolute top-9 -right-3 w-6 h-px bg-gradient-to-r from-[#8b5cf6] to-transparent" />
+            {index < steps.length - 1 && (
+              <div className="hidden xl:block absolute top-10 -right-6 w-10 h-px bg-gradient-to-r from-[rgba(148,163,184,0.4)] to-transparent" />
             )}
-            <div className="w-10 h-10 rounded-xl bg-[rgba(139,92,246,0.08)] flex items-center justify-center shrink-0">
-              <span className="font-['Inter',sans-serif] font-bold text-[#8b5cf6] text-sm">{step.num}</span>
+
+            {/* top row: icon (rounded-square, colored for visibility) + step number */}
+            <div className="flex items-start justify-between gap-3">
+              <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${step.iconBg}`}>
+                {renderStepIcon(step.icon, step.iconStroke)}
+              </div>
+              <div className="relative flex items-center gap-3">
+                <span className="font-['Inter',sans-serif] font-semibold text-[#94a3b8] text-xl">
+                  {step.num}
+                </span>
+                <div className="hidden xl:block w-6 h-px bg-[rgba(203,213,225,0.7)]" />
+              </div>
             </div>
-            <h3 className="font-['Inter',sans-serif] font-semibold text-[#0f1629] text-base sm:text-lg">{step.title}</h3>
-            <p className="font-['Inter',sans-serif] text-[#64748b] text-sm leading-relaxed">{step.desc}</p>
+
+            <div className="flex flex-col gap-2 mt-1">
+              <h3 className="font-['Inter',sans-serif] font-semibold text-[#0f1629] text-base sm:text-lg">
+                {step.title}
+              </h3>
+              <p className="font-['Inter',sans-serif] text-[#64748b] text-sm leading-relaxed">
+                {step.desc}
+              </p>
+            </div>
+
+            {step.bullets.length > 0 && (
+              <div className="mt-1 flex flex-col gap-1.5 text-xs text-[#64748b] font-['Inter',sans-serif]">
+                {step.bullets.map((item) => {
+                  const BulletIcon = BulletIcons[item.icon];
+                  return (
+                    <div key={item.label} className="flex items-center gap-2">
+                      <BulletIcon />
+                      <span>{item.label}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         ))}
       </div>

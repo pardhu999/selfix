@@ -1,19 +1,20 @@
 /**
- * Placeholder image URLs replacing Figma asset imports.
- * Replace these with your actual assets when available.
+ * Real image assets used across the landing page.
  */
 
+import officeWorkspace from "./49920780f2c82e84fbac832946c7d7e3f737aba1.png";
+import grainTexture from "./0a6ccec9de1022c801c86f38ab02016135aee74d.png";
+import proxySupportGrid from "./number3.png";
+
 // Texture (grain/noise pattern)
-export const imgTexture =
-  "https://picsum.photos/seed/texture/235/235";
+export const imgTexture = grainTexture;
 
 // Hero / background
 export const imgBackgroundImage =
   "https://picsum.photos/seed/hero/1360/740";
 
 // Office / workspace
-export const imgImageModernOfficeWorkspace =
-  "https://picsum.photos/seed/office/1360/740";
+export const imgImageModernOfficeWorkspace = officeWorkspace;
 
 // Testimonial / profile avatars
 export const imgUnsplash2EdIxO2LkI =
@@ -32,5 +33,4 @@ export const img202512031358421 =
   "https://picsum.photos/seed/block2/400/300";
 export const imgFaviconReplaceMe =
   "https://picsum.photos/seed/favicon/32/32";
-export const imgImage =
-  "https://picsum.photos/seed/blockimg/800/600";
+export const imgImage = proxySupportGrid;

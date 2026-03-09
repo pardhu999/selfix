@@ -99,7 +99,7 @@ function Giant() {
         </div>
       </div>
       <div className="absolute h-[2220px] left-0 mix-blend-overlay top-[-125px] w-[1490px]" data-name="Texture">
-        <div aria-hidden="true" className="absolute bg-size-[235px_235px] bg-top-left inset-0 opacity-10 pointer-events-none" style={{ backgroundImage: `url('${imgTexture}')` }} />
+        <div aria-hidden="true" className="absolute bg-size-[235px_235px] bg-top-left inset-0 opacity-10 pointer-events-none"  />
       </div>
     </div>
   );
@@ -108,9 +108,6 @@ function Giant() {
 function GrainDarkTexture1() {
   return (
     <div className="absolute h-[551px] left-0 mix-blend-soft-light opacity-80 overflow-clip rounded-[20px] top-[-3px] w-[616px]" data-name="Grain-Dark-Texture">
-      <div className="absolute inset-[-0.91%_0_-0.55%_0]" data-name="Background Image">
-        <img alt="" className="absolute inset-0 max-w-none mix-blend-color-burn object-cover opacity-80 pointer-events-none size-full" src={imgBackgroundImage} />
-      </div>
     </div>
   );
 }
