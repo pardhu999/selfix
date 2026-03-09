@@ -4,6 +4,13 @@ import React, {
   useState,
   ReactNode,
 } from "react";
+import {
+  login as apiLogin,
+  logout as apiLogout,
+  setAuthToken,
+  clearAuthToken,
+  getAuthToken,
+} from "../../constant/api";
 
 type User = {
   name: string;
@@ -36,12 +43,18 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   });
 
-  const login = async (email: string, _password: string) => {
+  const login = async (email: string, password: string) => {
+    const response = await apiLogin({ username: email, password });
+
+    // Store bearer token centrally so all API calls are authenticated
+    setAuthToken(response.bearer_token || response.token);
+
     const name = email.includes("@") ? email.split("@")[0] : "User";
     const nextUser: User = { name, email };
     setUser(nextUser);
     try {
       window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(nextUser));
+      window.localStorage.setItem("selfix_token", getAuthToken() ?? "");
     } catch {
       // ignore storage errors
     }
@@ -57,12 +70,23 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   };
 
-  const logout = () => {
-    setUser(null);
+  const logout = async () => {
     try {
-      window.localStorage.removeItem(AUTH_STORAGE_KEY);
+      const token = getAuthToken() || window.localStorage.getItem("selfix_token") || "";
+      if (token) {
+        await apiLogout(token);
+      }
     } catch {
-      // ignore storage errors
+      // ignore backend logout errors, still clear client state
+    } finally {
+      clearAuthToken();
+      setUser(null);
+      try {
+        window.localStorage.removeItem(AUTH_STORAGE_KEY);
+        window.localStorage.removeItem("selfix_token");
+      } catch {
+        // ignore storage errors
+      }
     }
   };
 

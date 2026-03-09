@@ -28,6 +28,33 @@ const SIDEBAR_FEATURES: {
   { id: "scoregen", shortLabel: "Score Gen", sublabel: "Quality analysis", icon: <BarChart3 size={18} />, color: "#0891b2" },
 ];
 
+function mapRepoErrorMessage(raw: string): string {
+  const msg = raw || "";
+  const lower = msg.toLowerCase();
+
+  if (lower.includes("url rejected: bad hostname") || lower.includes("bad hostname") || lower.includes("invalid url")) {
+    return "The repository URL is invalid. Please enter a valid HTTPS or SSH URL (e.g. https://github.com/user/repo or git@github.com:user/repo.git).";
+  }
+
+  if (lower.includes("authentication failed") || lower.includes("could not read username") || lower.includes("access denied") || lower.includes("permission denied") || lower.includes("401") || lower.includes("403")) {
+    return "Access was denied. If this is a private repository, use the Private Repository tab and enter your Access Token or SSH key. If it is a public repository, use the Public Repository tab.";
+  }
+
+  if (lower.includes("repository not found") || lower.includes("not found") || lower.includes("404")) {
+    return "Repository not found. Please check the repository URL and that you have access to it.";
+  }
+
+  if (lower.includes("exit code(128)") || lower.includes("fatal:") || lower.includes("could not clone")) {
+    return "We could not clone the repository. Please check the repository URL, branch name, and your credentials.";
+  }
+
+  if (lower.includes("invalid") || lower.includes("bad") || lower.includes("failed") || lower.includes("error")) {
+    return "The repository details appear to be invalid. Please check the repository URL, branch name, and your credentials, then try again.";
+  }
+
+  return "Something went wrong while processing the repository. Please check your repository URL, branch, and credentials, then try again.";
+}
+
 export function Dashboard() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -61,15 +88,62 @@ export function Dashboard() {
     "Commit and push",
   ];
 
+  const isRepoFormValid = (() => {
+    const hasUrl = (repoUrl.trim() || sshUrl.trim()).length > 0;
+    const hasBranch = branch.trim().length > 0;
+    const hasNewBranchName = targetBranch !== "new" || newBranchName.trim().length > 0;
+    const hasCommitMessage = commitMessage.trim().length > 0;
+    if (!hasUrl || !hasBranch || !hasNewBranchName || !hasCommitMessage) return false;
+    if (repoType === "private") {
+      if (privateAuthMethod === "token" && !accessToken.trim()) return false;
+      if (privateAuthMethod === "ssh" && !sshKeyContent.trim()) return false;
+    }
+    return true;
+  })();
+
   const handleLogout = () => {
     logout();
     navigate("/");
   };
 
   const handleStartRepositoryProcessing = async () => {
-    const repository_url = (repoUrl || sshUrl).trim();
+    const trimmedRepoUrl = repoUrl.trim();
+    const trimmedSshUrl = sshUrl.trim();
+    const repository_url = (trimmedRepoUrl || trimmedSshUrl).trim();
+
+    // Friendly, mode‑specific validation messages
     if (!repository_url) {
-      setRepoError("Please enter a repository URL.");
+      if (repoType === "private") {
+        setRepoError("Please enter a repository URL (HTTPS or SSH) for the private repository.");
+      } else {
+        setRepoError("Please enter a repository URL (HTTPS or SSH) for the public repository.");
+      }
+      return;
+    }
+
+    if (repoType === "private") {
+      if (privateAuthMethod === "token" && !accessToken.trim()) {
+        setRepoError("Please enter your Access Token to connect to the private repository.");
+        return;
+      }
+      if (privateAuthMethod === "ssh" && !sshKeyContent.trim()) {
+        setRepoError("Please paste your SSH private key to connect to the private repository.");
+        return;
+      }
+    }
+
+    if (!branch.trim()) {
+      setRepoError("Please enter a branch name (e.g. main or master).");
+      return;
+    }
+
+    if (targetBranch === "new" && !newBranchName.trim()) {
+      setRepoError("Please enter a name for the new branch.");
+      return;
+    }
+
+    if (!commitMessage.trim()) {
+      setRepoError("Please enter a commit message.");
       return;
     }
 
@@ -135,7 +209,7 @@ export function Dashboard() {
       setRepoStepIndex(repoProcessingSteps.length - 1);
     } catch (err) {
       const message = err instanceof Error ? err.message : "Failed to process repository.";
-      setRepoError(message);
+      setRepoError(mapRepoErrorMessage(message));
     } finally {
       setRepoLoading(false);
     }
@@ -186,7 +260,7 @@ export function Dashboard() {
         <div className="flex items-center justify-between px-6 h-[65px] border-b border-gray-50 shrink-0">
           <div className="flex items-center gap-1.5 font-['Poppins',sans-serif]" style={{ letterSpacing: "-0.48px" }}>
             <span className="text-[22px]" style={{ fontWeight: 700 }}>
-              <span className="text-[#0f7c41]">self</span>
+              <span className="text-[#0f7c41]">Self</span>
               <span className="text-[#393939]">ix</span>
             </span>
             <span className="ml-2 text-[10px] bg-[#0f7c41]/10 text-[#0f7c41] px-2 py-0.5 rounded-full font-['Inter',sans-serif]" style={{ fontWeight: 600 }}>
@@ -612,7 +686,7 @@ export function Dashboard() {
             <button
               type="button"
               onClick={() => void handleStartRepositoryProcessing()}
-              disabled={repoLoading}
+              disabled={repoLoading || !isRepoFormValid}
               className="flex w-full items-center justify-center gap-2 py-3 rounded-2xl font-['Poppins',sans-serif] font-semibold text-white text-base md:text-lg shadow-sm transition-opacity hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed bg-[#2563eb]"
             >
               {repoLoading ? (

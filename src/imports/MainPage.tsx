@@ -19,7 +19,7 @@ function Logo() {
   return (
     <div className="content-stretch flex gap-[4px] items-center leading-[1.02] not-italic relative shrink-0 text-[24px] tracking-[-0.48px] w-[146px]" data-name="Logo">
       <p className="font-['Poppins:Bold',sans-serif] relative shrink-0 text-[#0f7c41]">Self</p>
-      <p className="font-['Poppins:Medium',sans-serif] relative shrink-0 text-[#393939]">fix</p>
+      <p className="font-['Poppins:Medium',sans-serif] relative shrink-0 text-[#393939]">ix</p>
     </div>
   );
 }

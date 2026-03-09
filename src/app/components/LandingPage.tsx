@@ -23,7 +23,7 @@ function Header() {
           {/* Logo */}
           <div className="flex items-center gap-0.5 shrink-0">
             <span className="font-['Poppins',sans-serif] font-bold text-2xl text-[#0f7c41] tracking-tight">Self</span>
-            <span className="font-['Poppins',sans-serif] font-medium text-2xl text-[#393939] tracking-tight">fix</span>
+            <span className="font-['Poppins',sans-serif] font-medium text-2xl text-[#393939] tracking-tight">ix</span>
           </div>
 
           {/* Desktop nav */}
@@ -470,7 +470,6 @@ function BeforeAfterSection() {
 // ─── How It Works ─────────────────────────────────────────────────────────────
 
 // The Figma Block3 section is designed at 1360 × 1178 px.
-// The Figma Block3 section is designed at 1360 × 1178 px.
 const BLOCK3_W = 1360;
 const BLOCK3_H = 1178;
 
@@ -504,41 +503,118 @@ function MultifunctionalToolSection() {
   );
 }
 
+// Icons for How It Works steps (same as second screenshot: upload, brain, wrench, download — white on colored rounded-square)
+const StepIcons = {
+  upload: (className?: string) => (
+    <svg className={className || "w-6 h-6"} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+      <polyline points="17 8 12 3 7 8" />
+      <line x1="12" y1="3" x2="12" y2="15" />
+    </svg>
+  ),
+  brain: (className?: string) => (
+    <svg className={className || "w-6 h-6"} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      {/* Human brain: two hemispheres with center and structure (Lucide-style) */}
+      <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v3a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z" />
+      <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v3a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z" />
+      <path d="M12 12v4M9.5 12h5M12 16v6" />
+    </svg>
+  ),
+  wrench: (className?: string) => (
+    <svg className={className || "w-6 h-6"} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+    </svg>
+  ),
+  download: (className?: string) => (
+    <svg className={className || "w-6 h-6"} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+      <polyline points="7 10 12 15 17 10" />
+      <line x1="12" y1="15" x2="12" y2="3" />
+    </svg>
+  ),
+};
+
+// Bullet icons for Multi-Layer Analysis card (magnifying glass, angle bracket, lightning)
+const BulletIcons = {
+  search: () => (
+    <svg className="w-3.5 h-3.5 text-[#6366f1] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="11" cy="11" r="8" />
+      <path d="m21 21-4.35-4.35" />
+    </svg>
+  ),
+  code: () => (
+    <svg className="w-3.5 h-3.5 text-[#6366f1] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="16 18 22 12 16 6" />
+      <polyline points="8 6 2 12 8 18" />
+    </svg>
+  ),
+  zap: () => (
+    <svg className="w-3.5 h-3.5 text-[#6366f1] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />
+    </svg>
+  ),
+};
+
 function HowItWorksSection() {
-  const steps = [
+  const steps: Array<{
+    num: string;
+    title: string;
+    desc: string;
+    iconBg: string;
+    iconStroke: string;
+    icon: keyof typeof StepIcons;
+    bullets: Array<{ label: string; icon: keyof typeof BulletIcons }>;
+  }> = [
     {
       num: "01",
       title: "Upload Project",
       desc: "Upload your project archive — ZIP, TAR, or connect your repository directly.",
-      iconBg: "bg-[rgba(59,130,246,0.06)]",
-      iconColor: "text-[#3b82f6]",
+      iconBg: "bg-[#dbeafe]",
+      iconStroke: "#2563eb",
+      icon: "upload",
       bullets: [],
     },
     {
       num: "02",
       title: "Multi-Layer Analysis",
       desc: "Pattern processing, structural analysis, and AI reasoning work together to understand your codebase.",
-      iconBg: "bg-[rgba(129,140,248,0.08)]",
-      iconColor: "text-[#6366f1]",
-      bullets: ["Pattern Processing", "Structural Analysis", "AI Reasoning"],
+      iconBg: "bg-[#ede9fe]",
+      iconStroke: "#6366f1",
+      icon: "brain",
+      bullets: [
+        { label: "Pattern Processing", icon: "search" },
+        { label: "Structural Analysis", icon: "code" },
+        { label: "AI Reasoning", icon: "zap" },
+      ],
     },
     {
       num: "03",
       title: "Automated Repair",
       desc: "Fixes are applied automatically — restructuring files, repairing imports, and resolving issues.",
-      iconBg: "bg-[rgba(34,197,94,0.08)]",
-      iconColor: "text-[#22c55e]",
+      iconBg: "bg-[#dcfce7]",
+      iconStroke: "#16a34a",
+      icon: "wrench",
       bullets: [],
     },
     {
       num: "04",
       title: "Download Ready",
       desc: "Get your production-ready project with a full report of all changes made.",
-      iconBg: "bg-[rgba(251,191,36,0.12)]",
-      iconColor: "text-[#f59e0b]",
+      iconBg: "bg-[#fffbeb]",
+      iconStroke: "#d97706",
+      icon: "download",
       bullets: [],
     },
   ];
+
+  const renderStepIcon = (iconName: keyof typeof StepIcons, iconStroke: string) => {
+    const Icon = StepIcons[iconName];
+    return (
+      <span className="flex items-center justify-center [&_svg]:shrink-0" style={{ color: iconStroke }}>
+        {Icon("w-6 h-6")}
+      </span>
+    );
+  };
 
   return (
     <section className="max-w-[1360px] mx-auto px-4 sm:px-8 lg:px-12 py-16 sm:py-20 lg:py-24">
@@ -559,25 +635,21 @@ function HowItWorksSection() {
         {steps.map((step, index) => (
           <div
             key={step.num}
-            className="relative bg-white/95 rounded-[1.5rem] border border-[rgba(148,163,184,0.35)] px-6 py-7 flex flex-col gap-4 shadow-[0_18px_45px_rgba(15,23,42,0.06)]"
+            className="relative bg-white rounded-[1.5rem] border border-[rgba(148,163,184,0.35)] px-6 py-7 flex flex-col gap-4 shadow-[0_18px_45px_rgba(15,23,42,0.06)]"
           >
-            {/* connector line on xl */}
             {index < steps.length - 1 && (
               <div className="hidden xl:block absolute top-10 -right-6 w-10 h-px bg-gradient-to-r from-[rgba(148,163,184,0.4)] to-transparent" />
             )}
 
-            {/* top row: icon + step number */}
+            {/* top row: icon (rounded-square, colored for visibility) + step number */}
             <div className="flex items-start justify-between gap-3">
-              <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${step.iconBg}`}>
-                <span className={`text-xl ${step.iconColor}`}>
-                  ⬆
-                </span>
+              <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${step.iconBg}`}>
+                {renderStepIcon(step.icon, step.iconStroke)}
               </div>
               <div className="relative flex items-center gap-3">
-                <span className="font-['Inter',sans-serif] font-semibold text-[#cbd5f5] text-xl">
+                <span className="font-['Inter',sans-serif] font-semibold text-[#94a3b8] text-xl">
                   {step.num}
                 </span>
-                {/* small horizontal divider to card edge */}
                 <div className="hidden xl:block w-6 h-px bg-[rgba(203,213,225,0.7)]" />
               </div>
             </div>
@@ -592,13 +664,16 @@ function HowItWorksSection() {
             </div>
 
             {step.bullets.length > 0 && (
-              <div className="mt-1 flex flex-col gap-1.5 text-xs text-[#9ca3af] font-['Inter',sans-serif]">
-                {step.bullets.map((item) => (
-                  <div key={item} className="flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#c4c6f5]" />
-                    <span>{item}</span>
-                  </div>
-                ))}
+              <div className="mt-1 flex flex-col gap-1.5 text-xs text-[#64748b] font-['Inter',sans-serif]">
+                {step.bullets.map((item) => {
+                  const BulletIcon = BulletIcons[item.icon];
+                  return (
+                    <div key={item.label} className="flex items-center gap-2">
+                      <BulletIcon />
+                      <span>{item.label}</span>
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -830,8 +905,8 @@ function Footer() {
         {/* Logo + divider */}
         <div className="flex items-center gap-4 mb-10">
           <div className="flex items-center gap-0.5 shrink-0">
-            <span className="font-['Poppins',sans-serif] font-bold text-xl text-[#0f7c41] tracking-tight">ai</span>
-            <span className="font-['Poppins',sans-serif] font-medium text-xl text-[#393939] tracking-tight">agent</span>
+            <span className="font-['Poppins',sans-serif] font-bold text-xl text-[#0f7c41] tracking-tight">Self</span>
+            <span className="font-['Poppins',sans-serif] font-medium text-xl text-[#393939] tracking-tight">ix</span>
           </div>
           <div className="flex-1 h-px bg-[#ECEEF4]" />
         </div>
