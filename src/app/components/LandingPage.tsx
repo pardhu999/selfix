@@ -829,10 +829,10 @@ function TestimonialsSection() {
         <div className="flex flex-col lg:flex-row lg:items-start gap-8 lg:gap-12">
           {/* Heading */}
           <div className="shrink-0 lg:w-60 xl:w-72">
-            <h2 className="font-['Poppins',sans-serif] font-medium text-[#393939] text-3xl sm:text-4xl xl:text-5xl leading-[1] tracking-tight mb-6">
+            <h2 className="font-['Inter',sans-serif] font-semibold text-[#0f1629] text-3xl sm:text-[2.4rem] xl:text-[2.8rem] leading-tight tracking-tight mb-6">
               Real stories, real results
             </h2>
-            <button className="bg-[rgba(52,162,100,0.1)] px-5 py-2.5 rounded-xl font-['Poppins',sans-serif] font-medium text-[#0f7c41] text-sm hover:bg-[rgba(52,162,100,0.18)] transition-colors">
+            <button className="bg-[rgba(52,162,100,0.1)] px-5 py-2.5 rounded-xl font-['Inter',sans-serif] font-semibold text-[#0f7c41] text-sm hover:bg-[rgba(52,162,100,0.18)] transition-colors">
               Read all
             </button>
           </div>
@@ -844,12 +844,12 @@ function TestimonialsSection() {
               return (
                 <div key={t.name} className="bg-[#edfbf2] rounded-2xl p-5 flex flex-col gap-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-full overflow-hidden shrink-0 border-2 border-white shadow-sm">
+                    <div className="w-11 h-11 rounded-full overflow-hidden shrink-0 border-2 border-white shadow-md">
                       <img src={t.img} alt={t.name} className="w-full h-full object-cover" />
                     </div>
                     <div className="min-w-0">
-                      <p className="font-['Poppins',sans-serif] font-medium text-[#020003] text-sm tracking-tight truncate">— {t.name}</p>
-                      <p className="font-['Poppins',sans-serif] text-[#020003] text-xs opacity-50 truncate">{t.role}</p>
+                      <p className="font-['Inter',sans-serif] font-semibold text-[#020617] text-sm tracking-tight truncate">— {t.name}</p>
+                      <p className="font-['Inter',sans-serif] text-[#6b7280] text-xs truncate">{t.role}</p>
                     </div>
                   </div>
 
@@ -858,7 +858,7 @@ function TestimonialsSection() {
                     className="overflow-hidden transition-all duration-300 ease-in-out"
                     style={{ maxHeight: isOpen ? "400px" : "6.5rem" }}
                   >
-                    <p className="font-['Times_New_Roman',serif] text-[#393939] text-sm leading-relaxed opacity-80">
+                    <p className="font-['Inter',sans-serif] text-[#111827] text-sm sm:text-[15px] leading-relaxed">
                       {t.text}
                     </p>
                   </div>
@@ -869,7 +869,7 @@ function TestimonialsSection() {
                     className="flex items-center gap-1 self-start group"
                     aria-expanded={isOpen}
                   >
-                    <span className="font-['Times_New_Roman',serif] text-[#0f7c41] text-sm group-hover:underline transition-all">
+                    <span className="font-['Inter',sans-serif] font-medium text-[#0f7c41] text-sm group-hover:underline transition-all">
                       {isOpen ? "Less" : "More"}
                     </span>
                     <svg
@@ -925,16 +925,54 @@ function Footer() {
           ))}
           <div className="flex flex-col gap-3">
             <p className="font-['Inter',sans-serif] font-bold text-[#343844] text-sm">Connect</p>
-            <div className="flex gap-2 flex-wrap">
-              {["X", "GitHub", "Discord"].map((s) => (
-                <a
-                  key={s}
-                  href="#"
-                  className="w-8 h-8 rounded-lg bg-[#f4f5f7] flex items-center justify-center hover:bg-[#0f7c41] hover:text-white transition-colors text-[10px] font-bold text-[#393939]"
-                >
-                  {s[0]}
-                </a>
-              ))}
+            <div className="flex gap-3 flex-wrap items-center">
+              {/* X (Twitter) */}
+              <a
+                href="#"
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#f4f5f7] hover:bg-[#0f7c41] group transition-colors"
+                aria-label="Follow on X (Twitter)"
+              >
+                <span className="w-6 h-6 rounded-full bg-white flex items-center justify-center text-[#020617] group-hover:text-[#0f7c41]">
+                  <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M4 4l16 16M20 4L8 16" strokeLinecap="round" />
+                  </svg>
+                </span>
+                <span className="font-['Poppins',sans-serif] text-[#4b5162] text-xs group-hover:text-white">
+                  X (Twitter)
+                </span>
+              </a>
+
+              {/* GitHub */}
+              <a
+                href="#"
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#f4f5f7] hover:bg-[#0f7c41] group transition-colors"
+                aria-label="View GitHub"
+              >
+                <span className="w-6 h-6 rounded-full bg-white flex items-center justify-center text-[#020617] group-hover:text-[#0f7c41]">
+                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2a10 10 0 0 0-3.16 19.48c.5.09.68-.22.68-.48v-1.7c-2.78.61-3.37-1.34-3.37-1.34-.45-1.13-1.1-1.43-1.1-1.43-.9-.62.07-.61.07-.61 1 .07 1.52 1.06 1.52 1.06.9 1.53 2.36 1.09 2.94.83a2.18 2.18 0 0 1 .64-1.37c-2.22-.25-4.55-1.11-4.55-4.95a3.88 3.88 0 0 1 1-2.69 3.6 3.6 0 0 1 .1-2.65s.84-.27 2.75 1.02a9.46 9.46 0 0 1 5 0c1.9-1.29 2.74-1.02 2.74-1.02.55 1.38.21 2.4.1 2.65a3.88 3.88 0 0 1 1 2.69c0 3.85-2.34 4.7-4.57 4.95a2.44 2.44 0 0 1 .7 1.9v2.81c0 .27.18.58.69.48A10 10 0 0 0 12 2Z" />
+                  </svg>
+                </span>
+                <span className="font-['Poppins',sans-serif] text-[#4b5162] text-xs group-hover:text-white">
+                  GitHub
+                </span>
+              </a>
+
+              {/* Discord */}
+              <a
+                href="#"
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#f4f5f7] hover:bg-[#0f7c41] group transition-colors"
+                aria-label="Join Discord"
+              >
+                <span className="w-6 h-6 rounded-full bg-white flex items-center justify-center text-[#020617] group-hover:text-[#0f7c41]">
+                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M20 4.5A18 18 0 0 0 16.44 3l-.38.77A16.3 16.3 0 0 0 12 3a16.3 16.3 0 0 0-4.06.77L7.56 3A18 18 0 0 0 4 4.5C2.42 7 2 9.38 2 11.72 2 17 5.11 19 8 19.5l.76-1.27A6.3 6.3 0 0 1 8 17.5c1.34.62 2.66.75 4 .75s2.66-.13 4-.75a6.3 6.3 0 0 1-.76.73L16 19.5c2.89-.5 6-2.5 6-7.78 0-2.34-.42-4.72-2-7.22ZM9.75 14.25c-.83 0-1.5-.78-1.5-1.75s.67-1.75 1.5-1.75 1.5.78 1.5 1.75-.67 1.75-1.5 1.75Zm4.5 0c-.83 0-1.5-.78-1.5-1.75s.67-1.75 1.5-1.75 1.5.78 1.5 1.75-.67 1.75-1.5 1.75Z" />
+                  </svg>
+                </span>
+                <span className="font-['Poppins',sans-serif] text-[#4b5162] text-xs group-hover:text-white">
+                  Discord
+                </span>
+              </a>
             </div>
           </div>
         </div>

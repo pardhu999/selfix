@@ -135,10 +135,48 @@ function Connector() {
 function IconContainer() {
   return (
     <div className="relative shrink-0 size-[27.41px]" data-name="Icon Container">
-      <svg className="absolute block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 27.4102 27.4102">
-        <g id="Icon Container">
-          <path clipRule="evenodd" d={svgPaths.p20e0e780} fill="var(--fill-0, #0F7C41)" fillRule="evenodd" id="Vector" />
-        </g>
+      {/* Human brain logo for clearer meaning */}
+      <svg
+        className="absolute block size-full text-[#6366f1]"
+        viewBox="0 0 24 24"
+        fill="none"
+        preserveAspectRatio="none"
+      >
+        <path
+          d="M7 8a3 3 0 0 1 3-3 2 2 0 0 0-2-2 2.5 2.5 0 0 0-2.5 2.5v.5A3 3 0 0 0 3 9a3 3 0 0 0 3 3v4a3 3 0 0 0 3 3"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M17 8a3 3 0 0 0-3-3 2 2 0 0 1 2-2 2.5 2.5 0 0 1 2.5 2.5v.5A3 3 0 0 1 21 9a3 3 0 0 1-3 3v4a3 3 0 0 1-3 3"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M12 5v14"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M9 10h1.5M9 13h1.5M9 16h1.5"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M14.5 10H16M14.5 13H16M14.5 16H16"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
       </svg>
     </div>
   );

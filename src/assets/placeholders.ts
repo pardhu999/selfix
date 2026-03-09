@@ -4,7 +4,7 @@
 
 import officeWorkspace from "./49920780f2c82e84fbac832946c7d7e3f737aba1.png";
 import grainTexture from "./0a6ccec9de1022c801c86f38ab02016135aee74d.png";
-import proxySupportGrid from "./number3.png";
+import useCasesContainer from "./Use Cases Container (1).png";
 
 // Texture (grain/noise pattern)
 export const imgTexture = grainTexture;
@@ -33,4 +33,4 @@ export const img202512031358421 =
   "https://picsum.photos/seed/block2/400/300";
 export const imgFaviconReplaceMe =
   "https://picsum.photos/seed/favicon/32/32";
-export const imgImage = proxySupportGrid;
+export const imgImage = useCasesContainer;

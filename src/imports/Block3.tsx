@@ -3430,8 +3430,8 @@ function UseCasesContainer4() {
 function UseCasesContainer2() {
   return (
     <div className="content-stretch flex gap-[8px] h-[485px] items-start relative shrink-0 w-full" data-name="Use Cases Container">
-      <UseCasesContainer4 />
       <UseCasesContainer3 />
+      <UseCasesContainer4 />
     </div>
   );
 }

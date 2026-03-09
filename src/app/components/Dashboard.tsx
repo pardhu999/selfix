@@ -67,7 +67,7 @@ export function Dashboard() {
   const [sshUrl, setSshUrl] = useState("");
   const [accessToken, setAccessToken] = useState("");
   const [sshKeyContent, setSshKeyContent] = useState("");
-  const [branch, setBranch] = useState("main");
+  const [branch, setBranch] = useState("");
   const [processingLevel, setProcessingLevel] = useState<"low" | "medium" | "high">("medium");
   const [targetBranch, setTargetBranch] = useState<"same" | "new">("same");
   const [newBranchName, setNewBranchName] = useState("");
@@ -104,6 +104,23 @@ export function Dashboard() {
   const handleLogout = () => {
     logout();
     navigate("/");
+  };
+
+  const resetRepoForm = () => {
+    setRepoUrl("");
+    setSshUrl("");
+    setAccessToken("");
+    setSshKeyContent("");
+    setBranch("");
+    setTargetBranch("same");
+    setNewBranchName("");
+    setRepoError(null);
+    setRepoResult(null);
+  };
+
+  const handleChangeRepoType = (type: "public" | "private") => {
+    setRepoType(type);
+    resetRepoForm();
   };
 
   const handleStartRepositoryProcessing = async () => {
@@ -368,7 +385,7 @@ export function Dashboard() {
             </p>
             <div className="flex gap-0 border-b border-gray-200">
               <button
-                onClick={() => setRepoType("public")}
+                onClick={() => handleChangeRepoType("public")}
                 className={`flex items-center gap-2 px-4 py-2.5 text-sm font-['Inter',sans-serif] border-b-2 transition-colors ${
                   repoType === "public"
                     ? "text-[#0f1629] border-[#2563eb] font-semibold"
@@ -379,7 +396,7 @@ export function Dashboard() {
                 Public Repository
               </button>
               <button
-                onClick={() => setRepoType("private")}
+                onClick={() => handleChangeRepoType("private")}
                 className={`flex items-center gap-2 px-4 py-2.5 text-sm font-['Inter',sans-serif] border-b-2 transition-colors ${
                   repoType === "private"
                     ? "text-[#0f1629] border-[#2563eb] font-semibold"
@@ -399,7 +416,7 @@ export function Dashboard() {
               <>
                 <div>
                   <label className="block font-['Inter',sans-serif] text-sm font-medium text-[#0f1629] mb-1.5">
-                    Repository URL (HTTPS or SSH)
+                    Repository URL (HTTPS or SSH) <span className="text-red-600" aria-label="Required"> *</span>
                   </label>
                   <div className="relative">
                     <div className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94a3b8] pointer-events-none">
@@ -407,6 +424,7 @@ export function Dashboard() {
                     </div>
                     <input
                       type="text"
+                      autoComplete="off"
                       value={repoUrl || sshUrl}
                       onChange={(e) => {
                         const v = e.target.value;
@@ -427,10 +445,13 @@ export function Dashboard() {
                   </div>
                 </div>
                 <div>
-                  <label className="block font-['Inter',sans-serif] text-sm font-medium text-[#0f1629] mb-2">
-                    Authentication
+                  <label className="block font-['Inter',sans-serif] text-sm font-medium text-[#0f1629] mb-1.5">
+                    Authentication <span className="text-red-600" aria-label="Required"> *</span>
                   </label>
-                  <div className="flex gap-2">
+                  <p className="text-xs text-[#64748b] font-['Inter',sans-serif] mb-2">
+                    For private repository: provide either Access Token or SSH Key.
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       onClick={() => setPrivateAuthMethod("token")}
@@ -443,6 +464,7 @@ export function Dashboard() {
                       <Key size={16} />
                       Access Token
                     </button>
+                    <span className="text-sm font-['Inter',sans-serif] text-[#64748b] font-medium px-1">or</span>
                     <button
                       type="button"
                       onClick={() => setPrivateAuthMethod("ssh")}
@@ -460,11 +482,12 @@ export function Dashboard() {
                 {privateAuthMethod === "token" && (
                   <div>
                     <label className="block font-['Inter',sans-serif] text-sm font-medium text-[#0f1629] mb-1.5">
-                      Access Token
+                      Access Token <span className="text-red-600" aria-label="Required"> *</span>
                     </label>
                     <div className="relative">
                       <input
                         type={showAccessToken ? "text" : "password"}
+                        autoComplete="new-password"
                         value={accessToken}
                         onChange={(e) => setAccessToken(e.target.value)}
                         placeholder="••••••••"
@@ -484,7 +507,7 @@ export function Dashboard() {
                 {privateAuthMethod === "ssh" && (
                   <div>
                     <label className="block font-['Inter',sans-serif] text-sm font-medium text-[#0f1629] mb-1.5">
-                      SSH Private Key
+                      SSH Private Key <span className="text-red-600" aria-label="Required"> *</span>
                     </label>
                     <textarea
                       value={sshKeyContent}
@@ -497,10 +520,11 @@ export function Dashboard() {
                 )}
                 <div>
                   <label className="block font-['Inter',sans-serif] text-sm font-medium text-[#0f1629] mb-1.5">
-                    Branch
+                    Branch <span className="text-red-600" aria-label="Required"> *</span>
                   </label>
                   <input
                     type="text"
+                    autoComplete="off"
                     value={branch}
                     onChange={(e) => setBranch(e.target.value)}
                     placeholder="main"
@@ -513,10 +537,14 @@ export function Dashboard() {
               <>
                 <div>
                   <label className="block font-['Inter',sans-serif] text-sm font-medium text-[#0f1629] mb-1.5">
-                    Repository URL
+                    Repository URL <span className="text-red-600" aria-label="Required"> *</span>
                   </label>
+                  <p className="text-xs text-[#64748b] font-['Inter',sans-serif] mb-1.5">
+                    Provide either Repository URL (HTTPS) or SSH Repository URL or Access Token.
+                  </p>
                   <input
                     type="text"
+                    autoComplete="off"
                     value={repoUrl}
                     onChange={(e) => setRepoUrl(e.target.value)}
                     placeholder="https://github.com/user/repo"
@@ -525,37 +553,48 @@ export function Dashboard() {
                 </div>
                 <div>
                   <label className="block font-['Inter',sans-serif] text-sm font-medium text-[#0f1629] mb-1.5">
-                    SSH Repository URL
+                    SSH Repository URL <span className="text-red-600" aria-label="Required"> *</span>
                   </label>
+                  <p className="text-xs text-[#64748b] font-['Inter',sans-serif] mb-1.5">
+                    Or use SSH Repository URL or Access Token (for private repository or rate limit increases).
+                  </p>
                   <input
                     type="text"
+                    autoComplete="off"
                     value={sshUrl}
                     onChange={(e) => setSshUrl(e.target.value)}
                     placeholder="git@github.com:user/repo.git"
                     className="w-full px-4 py-2.5 border border-gray-200 rounded-lg font-['Inter',sans-serif] text-sm text-[#0f1629] placeholder:text-[#94a3b8] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/20 focus:border-[#2563eb] bg-white"
                   />
                 </div>
+                <div className="flex items-center gap-3 py-1">
+                  <span className="flex-1 h-px bg-gray-200" aria-hidden />
+                  <span className="text-sm font-['Inter',sans-serif] text-[#64748b] font-medium">or</span>
+                  <span className="flex-1 h-px bg-gray-200" aria-hidden />
+                </div>
                 <div>
                   <label className="block font-['Inter',sans-serif] text-sm font-medium text-[#0f1629] mb-1.5">
-                    Access Token (Optional)
+                    Access Token <span className="text-red-600" aria-label="Required"> *</span>
                   </label>
+                  <p className="text-xs text-[#64748b] font-['Inter',sans-serif] mb-1.5">
+                    Or use Access Token (for private repository or rate limit increases).
+                  </p>
                   <input
                     type="password"
+                    autoComplete="new-password"
                     value={accessToken}
                     onChange={(e) => setAccessToken(e.target.value)}
                     placeholder="••••••••"
                     className="w-full px-4 py-2.5 border border-gray-200 rounded-lg font-['Inter',sans-serif] text-sm text-[#0f1629] placeholder:text-[#94a3b8] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/20 focus:border-[#2563eb] bg-white"
                   />
-                  <p className="mt-1.5 text-xs text-[#64748b] font-['Inter',sans-serif]">
-                    For private repositories or rate limit increases.
-                  </p>
                 </div>
                 <div>
                   <label className="block font-['Inter',sans-serif] text-sm font-medium text-[#0f1629] mb-1.5">
-                    Branch
+                    Branch <span className="text-red-600" aria-label="Required"> *</span>
                   </label>
                   <input
                     type="text"
+                    autoComplete="off"
                     value={branch}
                     onChange={(e) => setBranch(e.target.value)}
                     placeholder="main"
@@ -642,7 +681,7 @@ export function Dashboard() {
             </h2>
             <div>
               <label className="block font-['Inter',sans-serif] text-sm font-medium text-[#0f1629] mb-1.5">
-                Target Branch for Changes
+                Target Branch for Changes <span className="text-red-600" aria-label="Required"> *</span>
               </label>
               <select
                 value={targetBranch}
@@ -656,7 +695,7 @@ export function Dashboard() {
             {targetBranch === "new" && (
               <div>
                 <label className="block font-['Inter',sans-serif] text-sm font-medium text-[#0f1629] mb-1.5">
-                  New Branch Name
+                  New Branch Name <span className="text-red-600" aria-label="Required"> *</span>
                 </label>
                 <input
                   type="text"
@@ -669,7 +708,7 @@ export function Dashboard() {
             )}
             <div>
               <label className="block font-['Inter',sans-serif] text-sm font-medium text-[#0f1629] mb-1.5">
-                Commit Message
+                Commit Message <span className="text-red-600" aria-label="Required"> *</span>
               </label>
               <input
                 type="text"
