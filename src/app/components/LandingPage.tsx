@@ -290,11 +290,11 @@ function TechnologySection() {
         </div>
 
         {/* Card 2 – Security image (imported asset so it persists on refresh/build) */}
-        <div className="rounded-3xl overflow-hidden border border-[#d1e5d6]">
+        <div className="rounded-3xl overflow-hidden border border-[#d1e5d6] w-full h-full min-h-[260px] sm:min-h-[320px] lg:min-h-[380px] md:mr-3 lg:mr-5">
           <img
             src={securityCardImage}
             alt="Security"
-            className="w-full h-full object-cover"
+            className="block w-full h-full object-cover"
           />
         </div>
       </div>
@@ -702,13 +702,20 @@ function LanguageSupportSection() {
     { name: "Ruby", color: "#cc342d" },
     { name: "SQL", color: "#4479a1" },
     { name: "Shell", color: "#4eaa25" },
-    { name: "Laravel", color: "#ff2d20" },
     { name: ".NET", color: "#512bd4" },
   ];
 
   const frameworks = [
-    "React", "Vue", "Angular", "Node.js", "Django", "Spring Boot",
-    "FastAPI", "Express", "Rails", "Next.js",
+    { name: "Django", color: "#065f46" },
+    { name: "Flask", color: "#111827" },
+    { name: "FastAPI", color: "#14b8a6" },
+    { name: "React", color: "#0ea5e9" },
+    { name: "Angular", color: "#ef4444" },
+    { name: "Vue", color: "#22c55e" },
+    { name: "Express", color: "#111827" },
+    { name: "Spring Boot", color: "#22c55e" },
+    { name: "Laravel", color: "#f97316" },
+    { name: ".NET", color: "#6366f1" },
   ];
 
   return (
@@ -747,10 +754,16 @@ function LanguageSupportSection() {
           <div className="flex flex-wrap gap-2.5 justify-center">
             {frameworks.map((fw) => (
               <div
-                key={fw}
-                className="bg-white border border-gray-200 shadow-sm rounded-full px-3.5 py-2"
+                key={fw.name}
+                className="flex items-center gap-2 bg-white border border-gray-200 shadow-sm rounded-full px-3.5 py-2"
               >
-                <span className="font-['Inter',sans-serif] font-medium text-[#334155] text-xs sm:text-sm">{fw}</span>
+                <div
+                  className="w-2.5 h-2.5 rounded-full shrink-0"
+                  style={{ backgroundColor: fw.color }}
+                />
+                <span className="font-['Inter',sans-serif] font-medium text-[#334155] text-xs sm:text-sm">
+                  {fw.name}
+                </span>
               </div>
             ))}
           </div>
