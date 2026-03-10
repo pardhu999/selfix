@@ -3,6 +3,7 @@ import svgPaths from "./svg-lrie85ggsv";
 import {
   imgTexture,
   imgBackgroundImage,
+  imgBrowserTextTexture,
   img202512031400381,
   img202512031358421,
   imgFaviconReplaceMe,
@@ -1134,7 +1135,7 @@ function Giant1() {
         <div
           aria-hidden="true"
           className="absolute bg-size-[235px_235px] bg-top-left inset-0 opacity-10 pointer-events-none"
-          style={{ backgroundImage: `url('${imgTexture}')` }}
+          style={{ backgroundImage: `url('${imgBrowserTextTexture}')` }}
         />
       </div>
     </div>
