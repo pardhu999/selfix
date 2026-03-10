@@ -2,19 +2,29 @@
  * Real image assets used across the landing page.
  */
 
-import officeWorkspace from "./49920780f2c82e84fbac832946c7d7e3f737aba1.png";
-import grainTexture from "./0a6ccec9de1022c801c86f38ab02016135aee74d.png";
-import useCasesContainer from "./Use Cases Container (1).png";
+const number1 = new URL("./number1.png", import.meta.url).href;
+const number2 = new URL("./number 2.png", import.meta.url).href;
+const number3 = new URL("./number3.png", import.meta.url).href;
+const useCasesContainer = new URL(
+  "./Use Cases Container (1).png",
+  import.meta.url,
+).href;
+const workspaceVisionPng = new URL(
+  "./49920780f2c82e84fbac832946c7d7e3f737aba1.png",
+  import.meta.url,
+).href;
 
 // Texture (grain/noise pattern)
-export const imgTexture = grainTexture;
+export const imgTexture = number1;
 
 // Hero / background
-export const imgBackgroundImage =
-  "https://picsum.photos/seed/hero/1360/740";
+export const imgBackgroundImage = number1;
 
 // Office / workspace
-export const imgImageModernOfficeWorkspace = officeWorkspace;
+export const imgImageModernOfficeWorkspace = number2;
+
+// Vision section: workspace with green overlay (AI workspace / laptop desk)
+export const imgWorkspaceVision = workspaceVisionPng;
 
 // Testimonial / profile avatars
 export const imgUnsplash2EdIxO2LkI =
@@ -27,8 +37,7 @@ export const imgProfileImage =
   "https://i.pravatar.cc/88?img=20";
 
 // Block3 / misc
-export const img202512031400381 =
-  "https://picsum.photos/seed/block1/400/300";
+export const img202512031400381 = number3;
 export const img202512031358421 =
   "https://picsum.photos/seed/block2/400/300";
 export const imgFaviconReplaceMe =

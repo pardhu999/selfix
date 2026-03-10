@@ -2991,20 +2991,19 @@ function Container16() {
 
 function Container20() {
   return (
-    <div className="absolute contents left-[-1px] top-[-179px]" data-name="Container">
-      <div className="absolute h-[509px] left-[-1px] top-[-179px] w-[506px]" data-name="Image">
-        <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src={imgImage} />
-      </div>
-      <div className="absolute h-[509px] left-[-1px] top-[-179px] w-[506px]" data-name="Image">
-        <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src={imgImage} />
-      </div>
+    <div className="absolute inset-0 overflow-hidden rounded-[10px]" data-name="Container">
+      <img
+        alt="Built-in Proxy Support — global network, MOBILE & RESIDENTIAL"
+        className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
+        src={img202512031400381}
+      />
     </div>
   );
 }
 
 function Container19() {
   return (
-    <div className="absolute contents left-[-1px] top-[-179px]" data-name="Container">
+    <div className="absolute inset-0" data-name="Container">
       <Container20 />
     </div>
   );
@@ -3342,13 +3341,17 @@ function Logo8() {
 
 function Container18() {
   return (
-    <div className="h-[120px] overflow-clip relative rounded-[16px] shrink-0 w-full" data-name="Container">
+    <div className="h-full overflow-hidden relative rounded-[12px] shrink-0 w-full" data-name="Container">
       <Container19 />
-      <Container21 />
-      <Kazakhstan />
-      <EuropeanUnion />
-      <Logo8 />
-      <div className="absolute left-[346px] overflow-clip size-[9px] top-[69px]" data-name="Icon">
+      <div className="absolute inset-0 pointer-events-none" aria-hidden>
+        <div className="opacity-0">
+          <Container21 />
+          <Kazakhstan />
+          <EuropeanUnion />
+          <Logo8 />
+        </div>
+      </div>
+      <div className="absolute left-[346px] overflow-clip size-[9px] top-[69px] opacity-0 pointer-events-none" aria-hidden data-name="Icon">
         <svg className="absolute block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 9 9">
           <path d={svgPaths.p3488a200} fill="var(--fill-0, #F0F0F0)" id="Vector" />
         </svg>
@@ -3374,7 +3377,7 @@ function Container18() {
 
 function Container17() {
   return (
-    <div className="absolute content-stretch flex flex-col h-[120px] items-start left-[82px] top-[120px] w-[504px]" data-name="Container">
+    <div className="content-stretch flex flex-col h-full items-stretch w-full shrink-0" data-name="Container">
       <Container18 />
     </div>
   );
@@ -3408,21 +3411,13 @@ function Container22() {
 
 function UseCasesContainer4() {
   return (
-    <div className="backdrop-blur-[2px] bg-[#f3f3f3] content-stretch flex flex-col gap-[124px] h-full items-center justify-end overflow-clip px-[32px] py-[40px] relative rounded-[12px] shrink-0 w-[668px]" data-name="Use Cases Container">
+    <div className="backdrop-blur-[2px] bg-[#f3f3f3] content-stretch flex flex-col h-full items-stretch justify-start overflow-clip p-0 relative rounded-[12px] shrink-0 w-[668px]" data-name="Use Cases Container">
       <div className="absolute flex h-[1284.582px] items-center justify-center left-[-338.74px] top-[-379.62px] w-[1333.374px]" style={{ "--transform-inner-width": "1185", "--transform-inner-height": "43" } as React.CSSProperties}>
         <div className="-scale-y-100 flex-none rotate-[152.69deg]">
           <ImageContainer3 />
         </div>
       </div>
-      <Container16 />
       <Container17 />
-      <div className="-translate-x-1/2 -translate-y-1/2 absolute h-0 left-1/2 top-[calc(50%+8.5px)] w-[466px]">
-        <div className="absolute inset-[-1px_0_0_0]">
-          <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 466 1">
-            <line id="Line 38" opacity="0.5" stroke="var(--stroke-0, #393939)" x2="466" y1="0.5" y2="0.5" />
-          </svg>
-        </div>
-      </div>
     </div>
   );
 }
