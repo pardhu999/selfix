@@ -8,6 +8,7 @@ import {
   imgUnsplash2EdIxO2LkI2,
   imgProfileImage,
 } from "../../assets/placeholders";
+import securityCardImage from "../../assets/sec.png";
 import FigmaHero from "../../imports/Hero";
 import FigmaBlock3 from "../../imports/Block3";
 
@@ -288,10 +289,10 @@ function TechnologySection() {
           </div>
         </div>
 
-        {/* Card 2 – replaced with provided Security image */}
+        {/* Card 2 – Security image (imported asset so it persists on refresh/build) */}
         <div className="rounded-3xl overflow-hidden border border-[#d1e5d6]">
           <img
-            src="/src/assets/sec.png"
+            src={securityCardImage}
             alt="Security"
             className="w-full h-full object-cover"
           />
@@ -512,12 +513,15 @@ const StepIcons = {
       <line x1="12" y1="3" x2="12" y2="15" />
     </svg>
   ),
+  // Human brain icon for the Multi-Layer Analysis card
   brain: (className?: string) => (
     <svg className={className || "w-6 h-6"} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      {/* Human brain: two hemispheres with center and structure (Lucide-style) */}
-      <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v3a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z" />
-      <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v3a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z" />
-      <path d="M12 12v4M9.5 12h5M12 16v6" />
+      {/* Left hemisphere */}
+      <path d="M10 4a3 3 0 0 0-3 3v1a2.5 2.5 0 0 0-2 2.45V12a2.5 2.5 0 0 0 2 2.45V16a2.5 2.5 0 0 0 2 2.45V21a2 2 0 0 0 2 2" />
+      {/* Right hemisphere */}
+      <path d="M14 4a3 3 0 0 1 3 3v1a2.5 2.5 0 0 1 2 2.45V12a2.5 2.5 0 0 1-2 2.45V16a2.5 2.5 0 0 1-2 2.45V21a2 2 0 0 1-2 2" />
+      {/* Center structure */}
+      <path d="M12 2v7M12 11v3M12 16v3" />
     </svg>
   ),
   wrench: (className?: string) => (
