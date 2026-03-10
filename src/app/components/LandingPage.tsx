@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router";
 import {
   imgTexture,
-  imgImageModernOfficeWorkspace,
+  imgWorkspaceVision,
   imgUnsplash2EdIxO2LkI,
   imgUnsplash2EdIxO2LkI1,
   imgUnsplash2EdIxO2LkI2,
@@ -764,11 +764,11 @@ function VisionSection() {
       {/* min-h ensures the bg image is visible regardless of content */}
       <div className="relative overflow-hidden rounded-3xl min-h-[340px] sm:min-h-[420px] lg:min-h-[500px] flex items-end">
         <img
-          src={imgImageModernOfficeWorkspace}
-          alt="Modern office workspace"
+          src={imgWorkspaceVision}
+          alt="AI workspace — laptop and desk"
           className="absolute inset-0 w-full h-full object-cover object-center"
         />
-        {/* Green gradient overlay */}
+        {/* Green gradient overlay (vision / smart automation style) */}
         <div className="absolute inset-0 bg-gradient-to-r from-[rgba(10,80,42,0.92)] via-[rgba(15,124,65,0.75)] to-[rgba(15,124,65,0.35)]" />
         {/* Content */}
         <div className="relative px-6 sm:px-12 lg:px-16 py-10 sm:py-14 lg:py-20 max-w-2xl">
@@ -858,7 +858,7 @@ function TestimonialsSection() {
                     className="overflow-hidden transition-all duration-300 ease-in-out"
                     style={{ maxHeight: isOpen ? "400px" : "6.5rem" }}
                   >
-                    <p className="font-['Times_New_Roman',serif] text-[#393939] text-sm leading-relaxed opacity-80">
+                    <p className="font-['Inter',sans-serif] text-[#334155] text-sm leading-relaxed opacity-80">
                       {t.text}
                     </p>
                   </div>
@@ -869,7 +869,7 @@ function TestimonialsSection() {
                     className="flex items-center gap-1 self-start group"
                     aria-expanded={isOpen}
                   >
-                    <span className="font-['Times_New_Roman',serif] text-[#0f7c41] text-sm group-hover:underline transition-all">
+                    <span className="font-['Inter',sans-serif] font-medium text-[#0f7c41] text-sm group-hover:underline transition-all">
                       {isOpen ? "Less" : "More"}
                     </span>
                     <svg
@@ -926,15 +926,38 @@ function Footer() {
           <div className="flex flex-col gap-3">
             <p className="font-['Inter',sans-serif] font-bold text-[#343844] text-sm">Connect</p>
             <div className="flex gap-2 flex-wrap">
-              {["X", "GitHub", "Discord"].map((s) => (
-                <a
-                  key={s}
-                  href="#"
-                  className="w-8 h-8 rounded-lg bg-[#f4f5f7] flex items-center justify-center hover:bg-[#0f7c41] hover:text-white transition-colors text-[10px] font-bold text-[#393939]"
-                >
-                  {s[0]}
-                </a>
-              ))}
+              <a
+                href="#"
+                aria-label="X"
+                title="X"
+                className="w-10 h-10 rounded-xl bg-[#f4f5f7] flex items-center justify-center hover:bg-[#0f7c41] text-[#111827] hover:text-white transition-colors"
+              >
+                <svg viewBox="0 0 24 24" className="w-5 h-5" fill="currentColor" aria-hidden="true">
+                  <path d="M18.9 2H22l-6.77 7.73L23 22h-6.83l-5.34-6.95L4.7 22H1.6l7.28-8.32L1 2h7l4.83 6.33L18.9 2Zm-1.2 18h1.72L7.05 3.9H5.2L17.7 20Z" />
+                </svg>
+              </a>
+
+              <a
+                href="#"
+                aria-label="GitHub"
+                title="GitHub"
+                className="w-10 h-10 rounded-xl bg-[#f4f5f7] flex items-center justify-center hover:bg-[#0f7c41] text-[#111827] hover:text-white transition-colors"
+              >
+                <svg viewBox="0 0 24 24" className="w-5 h-5" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.77.6-3.35-1.34-3.35-1.34-.45-1.15-1.1-1.46-1.1-1.46-.9-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.52 2.34 1.08 2.9.83.09-.65.35-1.08.63-1.33-2.21-.25-4.53-1.11-4.53-4.95 0-1.1.39-2 1.03-2.7-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.8c.85 0 1.7.12 2.5.34 1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.7 0 3.85-2.32 4.7-4.54 4.95.36.31.68.93.68 1.87v2.77c0 .26.18.58.69.48A10 10 0 0 0 12 2Z" />
+                </svg>
+              </a>
+
+              <a
+                href="#"
+                aria-label="Discord"
+                title="Discord"
+                className="w-10 h-10 rounded-xl bg-[#f4f5f7] flex items-center justify-center hover:bg-[#0f7c41] text-[#111827] hover:text-white transition-colors"
+              >
+                <svg viewBox="0 0 24 24" className="w-5 h-5" fill="currentColor" aria-hidden="true">
+                  <path d="M20.32 4.63A18.4 18.4 0 0 0 16 3.3c-.19.34-.36.7-.5 1.06a17.1 17.1 0 0 0-7 0C8.36 4 8.19 3.64 8 3.3c-1.5.27-2.95.72-4.32 1.33C1.37 8.1.78 11.44 1.07 14.74c1.63 1.2 3.44 2.08 5.36 2.6.42-.58.8-1.2 1.12-1.85-.62-.23-1.22-.52-1.79-.85.15-.11.3-.23.44-.35 3.46 1.62 7.21 1.62 10.62 0 .14.12.29.24.44.35-.57.33-1.17.62-1.79.85.32.65.7 1.27 1.12 1.85 1.92-.52 3.73-1.4 5.36-2.6.34-3.82-.58-7.13-2.75-10.11ZM8.7 13.78c-.8 0-1.45-.73-1.45-1.63 0-.9.64-1.63 1.45-1.63.8 0 1.46.73 1.45 1.63 0 .9-.65 1.63-1.45 1.63Zm6.6 0c-.8 0-1.45-.73-1.45-1.63 0-.9.64-1.63 1.45-1.63.8 0 1.46.73 1.45 1.63 0 .9-.65 1.63-1.45 1.63Z" />
+                </svg>
+              </a>
             </div>
           </div>
         </div>

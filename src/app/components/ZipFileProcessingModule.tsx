@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { Wrench, Upload, Zap, Activity, Target, Sparkles, Check, CheckCircle2 } from "lucide-react";
+import { Wrench, Upload, Zap, Activity, Target, Sparkles, Check, CheckCircle2, BarChart3, TrendingUp } from "lucide-react";
 import { zipProcess, type ZipProcessResponse, type ZipProcessParams } from "../../constant/api";
 
 const COLOR = "#0f7c41";
@@ -246,31 +246,139 @@ export function ZipFileProcessingModule() {
           </p>
         )}
         {result && !error && (
-          <div className="mt-4 rounded-xl border border-emerald-100 bg-emerald-50/80 px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-            <div className="flex items-start gap-3">
-              <div className="mt-0.5 flex h-8 w-8 items-center justify-center rounded-full bg-emerald-500 text-white">
-                <CheckCircle2 size={18} />
+          <>
+            <div className="mt-4 rounded-xl border border-emerald-100 bg-emerald-50/80 px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+              <div className="flex items-start gap-3">
+                <div className="mt-0.5 flex h-8 w-8 items-center justify-center rounded-full bg-emerald-500 text-white">
+                  <CheckCircle2 size={18} />
+                </div>
+                <div className="text-sm font-['Inter',sans-serif]">
+                  <p className="font-semibold text-emerald-900">
+                    {result.message}
+                  </p>
+                  <p className="text-xs text-emerald-800/90 mt-0.5">
+                    Files processed: <span className="font-mono">{result.results.total_files}</span> ·
+                    Files organized: <span className="font-mono">{result.results.organize.files_organized}</span>
+                  </p>
+                </div>
               </div>
-              <div className="text-sm font-['Inter',sans-serif]">
-                <p className="font-semibold text-emerald-900">
-                  {result.message}
-                </p>
-                <p className="text-xs text-emerald-800/90 mt-0.5">
-                  Files processed: <span className="font-mono">{result.results.total_files}</span> ·
-                  Files organized: <span className="font-mono">{result.results.organize.files_organized}</span>
-                </p>
-              </div>
+              {result.download_url && (
+                <a
+                  href={result.download_url}
+                  download={result.filename ?? "processed.zip"}
+                  className="inline-flex items-center justify-center rounded-lg bg-emerald-600 px-4 py-2 text-sm font-['Inter',sans-serif] font-semibold text-white shadow-sm hover:bg-emerald-700 transition-colors"
+                >
+                  Download processed zip
+                </a>
+              )}
             </div>
-            {result.download_url && (
-              <a
-                href={result.download_url}
-                download={result.filename ?? "processed.zip"}
-                className="inline-flex items-center justify-center rounded-lg bg-emerald-600 px-4 py-2 text-sm font-['Inter',sans-serif] font-semibold text-white shadow-sm hover:bg-emerald-700 transition-colors"
-              >
-                Download processed zip
-              </a>
+
+            {/* Quality Scores & Audit — user-friendly cards */}
+            {(result.results.quality_scores || result.results.audit) && (
+              <div className="mt-6 grid gap-4 md:grid-cols-2 font-['Inter',sans-serif]">
+                {result.results.quality_scores && (
+                  <div className="bg-white border border-gray-100 rounded-xl p-5">
+                    <div className="flex items-center gap-2 mb-4">
+                      <div className="w-9 h-9 rounded-lg bg-[#0f7c41]/10 flex items-center justify-center text-[#0f7c41]">
+                        <TrendingUp size={18} />
+                      </div>
+                      <h3 className="font-['Poppins',sans-serif] font-semibold text-[#0f1629] text-base">
+                        Quality Scores
+                      </h3>
+                    </div>
+                    <div className="space-y-3 text-sm">
+                      <div className="flex justify-between items-baseline gap-2">
+                        <span className="text-[#64748b]">Before</span>
+                        <span className="font-semibold text-slate-900">
+                          {result.results.quality_scores.score_before.toFixed(1)} <span className="text-xs font-normal text-slate-500">/ 100</span>
+                        </span>
+                      </div>
+                      <div className="flex justify-between items-baseline gap-2">
+                        <span className="text-[#64748b]">After</span>
+                        <span className="font-semibold text-slate-900">
+                          {result.results.quality_scores.score_after.toFixed(1)} <span className="text-xs font-normal text-slate-500">/ 100</span>
+                        </span>
+                      </div>
+                      <div className="pt-2 border-t border-slate-100 flex justify-between items-center">
+                        <span className="text-[#64748b]">Improvement</span>
+                        <span className={`font-medium ${
+                          (result.results.quality_scores.improvement ?? 0) > 0 ? "text-emerald-600" :
+                          (result.results.quality_scores.improvement ?? 0) < 0 ? "text-red-600" : "text-slate-600"
+                        }`}>
+                          {result.results.quality_scores.improvement != null
+                            ? `${result.results.quality_scores.improvement >= 0 ? "+" : ""}${result.results.quality_scores.improvement.toFixed(1)}`
+                            : "—"}
+                          {result.results.quality_scores.improvement_percentage != null && (
+                            <span className="ml-1 text-xs">
+                              ({result.results.quality_scores.improvement_percentage >= 0 ? "+" : ""}
+                              {result.results.quality_scores.improvement_percentage.toFixed(1)}%)
+                            </span>
+                          )}
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-xs text-slate-600">
+                        <span>Issues fixed</span>
+                        <span className="font-mono">{result.results.quality_scores.issues_fixed ?? 0}</span>
+                      </div>
+                      <div className="flex justify-between text-xs text-slate-600">
+                        <span>Files improved</span>
+                        <span className="font-mono">{result.results.quality_scores.files_improved ?? 0}</span>
+                      </div>
+                      {result.results.quality_scores.status && (
+                        <p className="text-xs text-[#64748b] pt-2 border-t border-slate-100">
+                          {result.results.quality_scores.status}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                )}
+                {result.results.audit && (
+                  <div className="bg-white border border-gray-100 rounded-xl p-5">
+                    <div className="flex items-center gap-2 mb-4">
+                      <div className="w-9 h-9 rounded-lg bg-[#2563eb]/10 flex items-center justify-center text-[#2563eb]">
+                        <BarChart3 size={18} />
+                      </div>
+                      <h3 className="font-['Poppins',sans-serif] font-semibold text-[#0f1629] text-base">
+                        Code Quality Report
+                      </h3>
+                    </div>
+                    <div className="space-y-3 text-sm">
+                      <div className="flex justify-between items-baseline gap-2">
+                        <span className="text-[#64748b]">Quality score</span>
+                        <span className="font-semibold text-slate-900">
+                          {result.results.audit.quality_score.toFixed(1)} <span className="text-xs font-normal text-slate-500">/ 100</span>
+                        </span>
+                      </div>
+                      <div className="flex justify-between items-baseline gap-2">
+                        <span className="text-[#64748b]">Quality level</span>
+                        <span className="font-medium text-slate-900 capitalize">
+                          {result.results.audit.quality_level?.toLowerCase().replace(/_/g, " ") ?? "—"}
+                        </span>
+                      </div>
+                      {result.results.audit.production_readiness && (
+                        <div className="pt-2 border-t border-slate-100">
+                          <p className="text-xs text-[#64748b] mb-1">Production readiness</p>
+                          <p className="text-xs text-slate-700">{result.results.audit.production_readiness}</p>
+                        </div>
+                      )}
+                      <div className="flex justify-between text-xs text-slate-600">
+                        <span>Severity</span>
+                        <span className="font-medium capitalize">{result.results.audit.severity?.toLowerCase() ?? "—"}</span>
+                      </div>
+                      <div className="flex justify-between text-xs text-slate-600">
+                        <span>Total issues</span>
+                        <span className="font-mono">{result.results.audit.total_issues ?? 0}</span>
+                      </div>
+                      <div className="flex justify-between text-xs text-slate-600">
+                        <span>Security issues</span>
+                        <span className="font-mono">{result.results.audit.security_issues ?? 0}</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
             )}
-          </div>
+          </>
         )}
       </div>
 
