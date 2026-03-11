@@ -266,35 +266,37 @@ function TechnologySection() {
 
       <div className="grid grid-cols-1 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] gap-4 sm:gap-6">
         {/* Card 1 – Unstructured Projects */}
-        <div className="bg-white border border-[#dde3ee] rounded-2xl p-6 sm:p-7 relative overflow-hidden">
-          <div className="absolute inset-y-0 right-0 w-1/3 bg-gradient-to-t from-[#ecf5ff] via-[#f5fbff] to-white opacity-70 pointer-events-none" />
+        <div className="bg-[#f1f5f9] border border-[#e2e8f0] rounded-2xl p-6 sm:p-7 relative overflow-hidden">
           <div className="relative flex flex-col gap-5">
-            <span className="inline-block bg-white border border-[#e2e8f0] rounded-lg px-3 py-1.5 font-['Inter',sans-serif] font-semibold text-[#0f1629] text-xs sm:text-sm w-fit shadow-[0_4px_12px_rgba(15,23,42,0.04)]">
+            <span className="inline-block bg-[#e2e8f0] rounded-lg px-3 py-1.5 font-['Inter',sans-serif] font-bold text-[#334155] text-xs sm:text-sm w-fit">
               Unstructured Projects
             </span>
             <div className="flex items-baseline gap-3">
-              <span className="font-['Poppins',sans-serif] font-medium text-[#111827] text-6xl sm:text-7xl tracking-tight leading-none">
+              <span className="font-['Poppins',sans-serif] font-medium text-[#1e293b] text-6xl sm:text-7xl tracking-tight leading-none">
                 1%
               </span>
               <span className="font-['Inter',sans-serif] text-[#64748b] text-xs sm:text-sm leading-snug">
                 bypassing website<br />blocks
               </span>
             </div>
-            <div className="h-[3px] w-3/4 rounded-full bg-[#e2f3ec]">
-              <div className="h-[3px] w-[6%] rounded-full bg-[#059669]" />
+            <div className="h-[3px] w-3/4 rounded-full bg-[#cbd5e1]">
+              <div className="h-[3px] w-[4%] rounded-full bg-[#047857]" />
             </div>
-            <p className="text-[#6b7280] text-xs sm:text-sm font-['Inter',sans-serif] leading-relaxed max-w-sm">
+            <p className="text-[#64748b] text-xs sm:text-sm font-['Inter',sans-serif] leading-relaxed max-w-sm">
               Hard to navigate legacy systems with scattered files, inconsistent naming, and no clear architecture.
             </p>
           </div>
         </div>
 
-        {/* Card 2 – Security image (imported asset so it persists on refresh/build) */}
-        <div className="rounded-3xl overflow-hidden border border-[#d1e5d6] w-full h-full min-h-[260px] sm:min-h-[320px] lg:min-h-[380px] md:mr-3 lg:mr-5">
+        {/* Card 2 – Security: single crisp border only, clarity in UI */}
+        <div className="rounded-3xl overflow-hidden w-full h-full min-h-[260px] sm:min-h-[320px] lg:min-h-[380px] bg-[#f1f5f9] flex items-center justify-center border border-[#94a3b8] [box-shadow:none] outline-none">
           <img
             src={securityCardImage}
-            alt="Security"
-            className="block w-full h-full object-cover"
+            alt="Security – unsafe patterns, hardcoded credentials, injection vulnerabilities, outdated dependencies"
+            className="block w-full h-full object-contain object-center"
+            decoding="async"
+            loading="eager"
+            style={{ imageRendering: 'crisp-edges' }}
           />
         </div>
       </div>
