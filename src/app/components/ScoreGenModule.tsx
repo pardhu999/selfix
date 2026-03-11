@@ -162,41 +162,177 @@ export function ScoreGenModule() {
 
         {result && !error && result.results && (
           <div className="mt-4 grid gap-4 md:grid-cols-3 text-sm font-['Inter',sans-serif]">
+            {/* Overall quality card */}
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
-              <p className="text-xs uppercase tracking-wide text-slate-500 mb-1">
-                Quality Score
-              </p>
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-xs uppercase tracking-wide text-slate-500">
+                  Overall Quality
+                </p>
+                {result.results.severity && (
+                  <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold bg-emerald-50 text-emerald-700">
+                    {result.results.severity}
+                  </span>
+                )}
+              </div>
               <p className="text-2xl font-semibold text-slate-900">
-                {result.results.quality_score.toFixed(1)}
-                <span className="ml-1 text-xs text-slate-500">/ 100</span>
+                {result.results.quality_score != null
+                  ? Number(result.results.quality_score).toFixed(1)
+                  : "—"}
+                {result.results.quality_score != null && (
+                  <span className="ml-1 text-xs text-slate-500">/ 100</span>
+                )}
               </p>
-              <p className="mt-1 text-xs text-slate-600">
-                {result.results.quality_level} · {result.results.production_readiness}
-              </p>
+              {(result.results.score_before != null ||
+                result.results.score_after != null ||
+                result.results.penalty_applied != null) && (
+                <p className="mt-2 text-xs text-slate-600">
+                  Before:{" "}
+                  <span className="font-mono">
+                    {result.results.score_before != null
+                      ? Number(result.results.score_before).toFixed(1)
+                      : "—"}
+                  </span>{" "}
+                  · After:{" "}
+                  <span className="font-mono">
+                    {result.results.score_after != null
+                      ? Number(result.results.score_after).toFixed(1)
+                      : "—"}
+                  </span>
+                  {result.results.penalty_applied != null && (
+                    <>
+                      {" "}
+                      · Penalty:{" "}
+                      <span className="font-mono">
+                        -{Number(result.results.penalty_applied).toFixed(1)}
+                      </span>
+                    </>
+                  )}
+                </p>
+              )}
+              {(result.results.quality_level || result.results.production_readiness) && (
+                <p className="mt-2 text-xs text-slate-600">
+                  {result.results.quality_level ?? "—"}
+                  {result.results.quality_level && result.results.production_readiness ? " · " : " "}
+                  {result.results.production_readiness ?? ""}
+                </p>
+              )}
             </div>
+
+            {/* Issues summary */}
+            {(result.results.total_issues != null ||
+              result.results.security_issues != null ||
+              result.results.critical_issues != null ||
+              result.results.bug_issues != null ||
+              result.results.quality_issues != null) && (
+              <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                <p className="text-xs uppercase tracking-wide text-slate-500 mb-2">
+                  Issues Summary
+                </p>
+                <dl className="space-y-1 text-xs text-slate-700">
+                  <div className="flex justify-between">
+                    <dt>Total issues</dt>
+                    <dd className="font-mono">
+                      {result.results.total_issues ?? 0}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt>Security</dt>
+                    <dd className="font-mono">
+                      {result.results.security_issues ?? 0}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt>Critical</dt>
+                    <dd className="font-mono">
+                      {result.results.critical_issues ?? 0}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt>Bugs</dt>
+                    <dd className="font-mono">
+                      {result.results.bug_issues ?? 0}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt>Quality</dt>
+                    <dd className="font-mono">
+                      {result.results.quality_issues ?? 0}
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+            )}
+
+            {/* Project overview: files, languages, metrics */}
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
-              <p className="text-xs uppercase tracking-wide text-slate-500 mb-1">
-                Audit Metrics
+              <p className="text-xs uppercase tracking-wide text-slate-500 mb-2">
+                Project Overview
               </p>
-              <ul className="space-y-1 text-xs text-slate-700">
-                <li>Readability: <span className="font-mono">{result.results.audit_metrics.readability}</span></li>
-                <li>Maintainability: <span className="font-mono">{result.results.audit_metrics.maintainability}</span></li>
-                <li>Security: <span className="font-mono">{result.results.audit_metrics.security}</span></li>
-              </ul>
-            </div>
-            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
-              <p className="text-xs uppercase tracking-wide text-slate-500 mb-1">
-                Testing Applied
-              </p>
-              <ul className="space-y-1 text-xs text-slate-700">
-                {result.results.testing_applied.map((t) => (
-                  <li key={t}>{t}</li>
-                ))}
-              </ul>
-              <p className="mt-2 text-xs text-slate-600">
-                Issues: <span className="font-mono">{result.results.test_results.total_issues ?? 0}</span> ·
-                Security: <span className="font-mono">{result.results.test_results.security_issues ?? 0}</span>
-              </p>
+              {(result.results.total_files != null ||
+                result.results.code_files != null) && (
+                <p className="text-xs text-slate-700 mb-2">
+                  Files:{" "}
+                  <span className="font-mono">
+                    {result.results.code_files ?? result.results.total_files ?? 0}
+                  </span>{" "}
+                  code files{" "}
+                  {result.results.total_files != null && (
+                    <>
+                      {" "}
+                      of{" "}
+                      <span className="font-mono">
+                        {result.results.total_files}
+                      </span>
+                      {" "}total
+                    </>
+                  )}
+                </p>
+              )}
+              {Array.isArray(result.results.languages_detected) &&
+                result.results.languages_detected.length > 0 && (
+                  <>
+                    <p className="text-xs text-slate-500 mb-1">
+                      Languages detected
+                    </p>
+                    <div className="flex flex-wrap gap-1.5 mb-2">
+                      {result.results.languages_detected.map((lang) => (
+                        <span
+                          key={lang}
+                          className="inline-flex items-center rounded-full bg-white border border-slate-200 px-2 py-0.5 text-[11px] text-slate-700"
+                        >
+                          {lang}
+                        </span>
+                      ))}
+                    </div>
+                  </>
+                )}
+              {result.results.audit_metrics && (
+                <>
+                  <p className="text-xs text-slate-500 mb-1">
+                    Code Quality Report
+                  </p>
+                  <div className="grid grid-cols-3 gap-1 text-[11px] text-slate-700">
+                    <span>
+                      Readability:{" "}
+                      <span className="font-mono">
+                        {result.results.audit_metrics.readability ?? "—"}
+                      </span>
+                    </span>
+                    <span>
+                      Maintainability:{" "}
+                      <span className="font-mono">
+                        {result.results.audit_metrics.maintainability ?? "—"}
+                      </span>
+                    </span>
+                    <span>
+                      Security:{" "}
+                      <span className="font-mono">
+                        {result.results.audit_metrics.security ?? "—"}
+                      </span>
+                    </span>
+                  </div>
+                </>
+              )}
             </div>
           </div>
         )}

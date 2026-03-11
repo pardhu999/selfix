@@ -1,4 +1,4 @@
-const BASE_URL = 'http://20.81.84.111';
+const BASE_URL = 'http://192.168.100.210:8002';
 
 // ----- Centralized Authorization -----
 
@@ -75,6 +75,10 @@ export interface RepoProcessAuditResult {
   severity: string;
   total_issues: number;
   security_issues: number;
+  // Some backends also return these fields (seen in sample response).
+  // Keep optional so older responses still type-check.
+  files_fixed?: number;
+  fix_bonus_applied?: number;
 }
 
 export interface RepoProcessResponse {
@@ -93,6 +97,8 @@ export interface RepoProcessResponse {
   results: {
     auto_fix: RepoProcessAutoFixResult;
     organize: RepoProcessOrganizeResult;
+    // Some deployments also return these in repo processing (same as zip-process).
+    quality_scores?: ZipProcessQualityScores;
     audit?: RepoProcessAuditResult;
   };
 }
@@ -265,6 +271,8 @@ export interface PrivateRepoSshResponse {
       issues_found: number;
       fixes_applied: PrivateRepoSshFixApplied[];
     };
+    organize?: RepoProcessOrganizeResult;
+    quality_scores?: ZipProcessQualityScores;
     audit?: RepoProcessAuditResult;
   };
 }
@@ -416,14 +424,35 @@ export interface AuditTieredAuditMetrics {
 }
 
 export interface AuditTieredResults {
+  // Overall quality
   severity: string;
   quality_score: number;
-  languages_detected: string[];
-  testing_applied: string[];
-  test_results: AuditTieredTestResults;
-  audit_metrics: AuditTieredAuditMetrics;
   quality_level: string;
   production_readiness: string;
+
+  // Files / project stats
+  total_files?: number;
+  code_files?: number;
+
+  // Before / after scores & penalties
+  score_before?: number;
+  score_after?: number;
+  penalty_applied?: number;
+
+  // Issues summary
+  total_issues?: number;
+  security_issues?: number;
+  critical_issues?: number;
+  bug_issues?: number;
+  quality_issues?: number;
+
+  // Languages & metrics
+  languages_detected?: string[];
+  audit_metrics?: AuditTieredAuditMetrics;
+
+  // Legacy / extended fields from other variants
+  testing_applied?: string[];
+  test_results?: AuditTieredTestResults;
 }
 
 export interface AuditTieredResponse {

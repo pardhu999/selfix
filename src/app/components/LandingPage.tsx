@@ -22,7 +22,7 @@ function Header() {
       <div className="max-w-[1360px] mx-auto px-4 sm:px-8 lg:px-12">
         <div className="flex items-center justify-between h-16 md:h-20">
           {/* Logo */}
-          <div className="flex items-center gap-0.5 shrink-0">
+          <div className="flex items-center gap-0.5 shrink-0 whitespace-nowrap">
             <span className="font-['Poppins',sans-serif] font-bold text-2xl text-[#0f7c41] tracking-tight">Self</span>
             <span className="font-['Poppins',sans-serif] font-medium text-2xl text-[#393939] tracking-tight">ix</span>
           </div>
@@ -923,7 +923,7 @@ function Footer() {
       <div className="max-w-[1360px] mx-auto px-4 sm:px-8 lg:px-12 pt-10 sm:pt-14 pb-8">
         {/* Logo + divider */}
         <div className="flex items-center gap-4 mb-10">
-          <div className="flex items-center gap-0.5 shrink-0">
+          <div className="flex items-center gap-0.5 shrink-0 whitespace-nowrap">
             <span className="font-['Poppins',sans-serif] font-bold text-xl text-[#0f7c41] tracking-tight">Self</span>
             <span className="font-['Poppins',sans-serif] font-medium text-xl text-[#393939] tracking-tight">ix</span>
           </div>
