@@ -160,32 +160,61 @@ export function ScoreGenModule() {
           </p>
         )}
 
-        {result && !error && result.results && (
+        {result && !error && (
+          <>
+            {result.download_url && (
+              <div className="mt-4 rounded-xl border border-emerald-100 bg-emerald-50/80 px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <div className="flex items-start gap-3">
+                  <div className="mt-0.5 flex h-8 w-8 items-center justify-center rounded-full bg-emerald-500 text-white">
+                    <CheckCircle2 size={18} />
+                  </div>
+                  <div className="text-sm font-['Inter',sans-serif]">
+                    <p className="font-semibold text-emerald-900">
+                      {result.status === "success" ? "Score generation complete" : result.status}
+                    </p>
+                    <p className="text-xs text-emerald-800/90 mt-0.5">
+                      Severity: <span className="font-mono">{result.severity ?? "—"}</span>
+                      {result.filename && (
+                        <> · File: <span className="font-mono truncate max-w-[200px] inline-block align-bottom" title={result.filename}>{result.filename}</span></>
+                      )}
+                    </p>
+                  </div>
+                </div>
+                <a
+                  href={result.download_url}
+                  download={result.filename ?? "audited.zip"}
+                  className="inline-flex items-center justify-center rounded-lg bg-emerald-600 px-4 py-2 text-sm font-['Inter',sans-serif] font-semibold text-white shadow-sm hover:bg-emerald-700 transition-colors"
+                >
+                  Download audited zip
+                </a>
+              </div>
+            )}
+            {result.results && (
           <div className="mt-4 grid gap-4 md:grid-cols-3 text-sm font-['Inter',sans-serif]">
             {/* Overall quality card */}
-            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-5">
               <div className="flex items-center justify-between mb-2">
-                <p className="text-xs uppercase tracking-wide text-slate-500">
+                <p className="text-sm font-['Poppins',sans-serif] font-semibold tracking-wide text-slate-700">
                   Overall Quality
                 </p>
                 {result.results.severity && (
-                  <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold bg-emerald-50 text-emerald-700">
+                  <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-emerald-50 text-emerald-700">
                     {result.results.severity}
                   </span>
                 )}
               </div>
-              <p className="text-2xl font-semibold text-slate-900">
+              <p className="text-3xl font-semibold text-slate-900 font-['Poppins',sans-serif]">
                 {result.results.quality_score != null
                   ? Number(result.results.quality_score).toFixed(1)
                   : "—"}
                 {result.results.quality_score != null && (
-                  <span className="ml-1 text-xs text-slate-500">/ 100</span>
+                  <span className="ml-1 text-sm text-slate-500">/ 100</span>
                 )}
               </p>
               {(result.results.score_before != null ||
                 result.results.score_after != null ||
                 result.results.penalty_applied != null) && (
-                <p className="mt-2 text-xs text-slate-600">
+                <p className="mt-3 text-sm text-slate-600">
                   Before:{" "}
                   <span className="font-mono">
                     {result.results.score_before != null
@@ -210,7 +239,7 @@ export function ScoreGenModule() {
                 </p>
               )}
               {(result.results.quality_level || result.results.production_readiness) && (
-                <p className="mt-2 text-xs text-slate-600">
+                <p className="mt-2 text-sm text-slate-600">
                   {result.results.quality_level ?? "—"}
                   {result.results.quality_level && result.results.production_readiness ? " · " : " "}
                   {result.results.production_readiness ?? ""}
@@ -224,11 +253,11 @@ export function ScoreGenModule() {
               result.results.critical_issues != null ||
               result.results.bug_issues != null ||
               result.results.quality_issues != null) && (
-              <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
-                <p className="text-xs uppercase tracking-wide text-slate-500 mb-2">
+              <div className="bg-slate-50 border border-slate-200 rounded-xl p-5">
+                <p className="text-sm font-['Poppins',sans-serif] font-semibold tracking-wide text-slate-700 mb-2">
                   Issues Summary
                 </p>
-                <dl className="space-y-1 text-xs text-slate-700">
+                <dl className="space-y-1.5 text-sm text-slate-700">
                   <div className="flex justify-between">
                     <dt>Total issues</dt>
                     <dd className="font-mono">
@@ -264,13 +293,13 @@ export function ScoreGenModule() {
             )}
 
             {/* Project overview: files, languages, metrics */}
-            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
-              <p className="text-xs uppercase tracking-wide text-slate-500 mb-2">
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-5">
+              <p className="text-sm font-['Poppins',sans-serif] font-semibold tracking-wide text-slate-700 mb-2">
                 Project Overview
               </p>
               {(result.results.total_files != null ||
                 result.results.code_files != null) && (
-                <p className="text-xs text-slate-700 mb-2">
+                <p className="text-sm text-slate-700 mb-2">
                   Files:{" "}
                   <span className="font-mono">
                     {result.results.code_files ?? result.results.total_files ?? 0}
@@ -291,7 +320,7 @@ export function ScoreGenModule() {
               {Array.isArray(result.results.languages_detected) &&
                 result.results.languages_detected.length > 0 && (
                   <>
-                    <p className="text-xs text-slate-500 mb-1">
+                    <p className="text-sm text-slate-500 mb-1">
                       Languages detected
                     </p>
                     <div className="flex flex-wrap gap-1.5 mb-2">
@@ -308,10 +337,10 @@ export function ScoreGenModule() {
                 )}
               {result.results.audit_metrics && (
                 <>
-                  <p className="text-xs text-slate-500 mb-1">
-                    Code Quality Report
+                  <p className="text-sm text-slate-500 mb-1">
+                    Audit metrics
                   </p>
-                  <div className="grid grid-cols-3 gap-1 text-[11px] text-slate-700">
+                  <div className="grid grid-cols-3 gap-1 text-xs text-slate-700">
                     <span>
                       Readability:{" "}
                       <span className="font-mono">
@@ -335,6 +364,8 @@ export function ScoreGenModule() {
               )}
             </div>
           </div>
+            )}
+          </>
         )}
       </div>
 

@@ -44,14 +44,33 @@ async function fetchWithAuth(url: string, init: RequestInit = {}): Promise<Respo
 
 export interface RepoProcessParams {
   repository_url: string;
+  /**
+   * Source branch (matches `branch` in backend).
+   */
   branch: string;
+  /**
+   * Desired target branch. We derive backend flags
+   * `create_new_branch` + `new_branch_name` from this.
+   */
   target_branch: string;
   access_token?: string;
   auto_fix: boolean;
   organize: boolean;
   push_changes: boolean;
   include_audit: boolean;
-  audit_severity: "high" | "medium" | "low";
+  /**
+   * Preferred severity parameter for new backend (`fix_severity` query).
+   */
+  fix_severity?: "high" | "medium" | "low";
+  /**
+   * Backwards‑compat aliases used by some deployments.
+   */
+  audit_severity?: "high" | "medium" | "low";
+  severity_level?: "high" | "medium" | "low";
+  /**
+   * Enable enhanced processing mode when supported by backend.
+   */
+  use_enhanced?: boolean;
   commit_message?: string;
 }
 
@@ -59,6 +78,8 @@ export interface RepoProcessAutoFixResult {
   files_fixed: number;
   issues_found: number;
   fixes_applied: unknown[];
+  // Backend also returns this sometimes (e.g. "low" | "medium" | "high").
+  severity_level?: string;
 }
 
 export interface RepoProcessOrganizeResult {
@@ -85,8 +106,11 @@ export interface RepoProcessResponse {
   status: string;
   message: string;
   repository: string;
-  branch: string;
+  // Older deployments use `branch`; newer may return `source_branch`.
+  branch?: string;
+  source_branch?: string;
   target_branch: string;
+  new_branch_created?: boolean;
   authentication_used: string | null;
   pushed: boolean;
   push_error: string | null;
@@ -178,19 +202,45 @@ export async function logout(bearerToken: string): Promise<LogoutResponse> {
 
 /**
  * Call backend `POST /repo-process` as:
- *   /repo-process?repository_url=...&branch=...&target_branch=...&...
+ *   /repo-process?repository_url=...&branch=...&create_new_branch=...&new_branch_name=...&...
  * Body is empty.
  */
 export async function repoProcess(params: RepoProcessParams): Promise<RepoProcessResponse> {
   const search = new URLSearchParams();
   search.set("repository_url", params.repository_url);
   search.set("branch", params.branch);
-  search.set("target_branch", params.target_branch);
   search.set("auto_fix", String(params.auto_fix));
   search.set("organize", String(params.organize));
   search.set("push_changes", String(params.push_changes));
   search.set("include_audit", String(params.include_audit));
-  search.set("audit_severity", params.audit_severity);
+
+  // Derive branch behavior for new backend:
+  // - Always send `target_branch`
+  // - Same branch  -> create_new_branch=false
+  // - New branch   -> create_new_branch=true & new_branch_name=<target_branch>
+  const trimmedSource = params.branch.trim();
+  const trimmedTarget = params.target_branch.trim();
+  // Backend requires either target_branch or new_branch_name; we always send target_branch.
+  if (trimmedTarget) {
+    search.set("target_branch", trimmedTarget);
+  }
+  const createNewBranch = trimmedTarget !== "" && trimmedTarget !== trimmedSource;
+  search.set("create_new_branch", String(createNewBranch));
+  if (createNewBranch) {
+    search.set("new_branch_name", trimmedTarget);
+  }
+
+  // Normalize severity across evolving backend parameter names.
+  const severity =
+    params.fix_severity ??
+    params.severity_level ??
+    params.audit_severity ??
+    "medium";
+  // Only send the unified `fix_severity` to backend.
+  search.set("fix_severity", severity);
+
+  // Default to enhanced processing when not specified.
+  search.set("use_enhanced", String(params.use_enhanced ?? true));
 
   if (params.access_token != null && params.access_token.trim() !== "") {
     search.set("access_token", params.access_token.trim());
@@ -336,7 +386,10 @@ export interface ZipProcessParams {
   auto_fix: boolean;
   organize: boolean;
   include_audit: boolean;
-  audit_severity: "high" | "medium" | "low";
+  /** Severity for fixes; sent as fix_severity query param. */
+  fix_severity?: "high" | "medium" | "low";
+  /** Enable enhanced processing; defaults to true. */
+  use_enhanced?: boolean;
 }
 
 export interface ZipProcessQualityScores {
@@ -368,8 +421,8 @@ export interface ZipProcessResponse {
 
 /**
  * POST /zip-process with multipart/form-data:
- *   file: File
- *   query: auto_fix, organize, include_audit, audit_severity
+ *   file: File (form field "file")
+ *   query: auto_fix, organize, include_audit, fix_severity, use_enhanced
  */
 export async function zipProcess(
   file: File,
@@ -379,7 +432,9 @@ export async function zipProcess(
   search.set("auto_fix", String(params.auto_fix));
   search.set("organize", String(params.organize));
   search.set("include_audit", String(params.include_audit));
-  search.set("audit_severity", params.audit_severity);
+  const severity = params.fix_severity ?? "low";
+  search.set("fix_severity", severity);
+  search.set("use_enhanced", String(params.use_enhanced ?? true));
 
   const formData = new FormData();
   formData.append("file", file, file.name);
@@ -460,11 +515,13 @@ export interface AuditTieredResponse {
   severity?: string;
   download_url?: string | null;
   filename?: string | null;
+  storage?: string | null;
   results?: AuditTieredResults;
 }
 
 /**
  * POST /audit-tiered with multipart/form-data (file) and query param severity.
+ * Request: POST /audit-tiered?severity=low with form field "file".
  */
 export async function auditTiered(
   file: File,

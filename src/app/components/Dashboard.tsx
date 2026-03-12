@@ -77,6 +77,7 @@ export function Dashboard() {
   const [repoResult, setRepoResult] = useState<RepoProcessResponse | PrivateRepoSshResponse | null>(null);
   const [repoStepIndex, setRepoStepIndex] = useState(0);
   const [repoProgress, setRepoProgress] = useState(0);
+  const [showTargetBranchHint, setShowTargetBranchHint] = useState(false);
 
   const displayName = user?.name || (user?.email ? user.email.split("@")[0] : "User");
 
@@ -686,12 +687,33 @@ export function Dashboard() {
               <select
                 value={targetBranch}
                 onChange={(e) => setTargetBranch(e.target.value as "same" | "new")}
+                onClick={() => setShowTargetBranchHint(true)}
+                onFocus={() => setShowTargetBranchHint(true)}
                 className="w-full max-w-md px-4 py-2.5 border border-gray-200 rounded-lg font-['Inter',sans-serif] text-sm text-[#0f1629] focus:outline-none focus:ring-2 focus:ring-[#0f7c41]/20 focus:border-[#0f7c41]"
               >
                 <option value="same">Same branch</option>
                 <option value="new">New branch</option>
               </select>
+              {showTargetBranchHint && (
+                <p className="mt-1.5 text-xs text-[#94a3b8] font-['Inter',sans-serif]">
+                  Decide whether to reuse the current branch or create a new one for Selfix changes.
+                </p>
+              )}
             </div>
+            {targetBranch === "same" && (
+              <div>
+                <label className="block font-['Inter',sans-serif] text-sm font-medium text-[#0f1629] mb-1.5">
+                  Target branch
+                </label>
+                <input
+                  type="text"
+                  value={branch}
+                  onChange={(e) => setBranch(e.target.value)}
+                  placeholder={branch || "Same as source branch"}
+                  className="w-full max-w-md px-4 py-2.5 border border-gray-200 rounded-lg font-['Inter',sans-serif] text-sm text-[#0f1629] placeholder:text-[#94a3b8] bg-white"
+                />
+              </div>
+            )}
             {targetBranch === "new" && (
               <div>
                 <label className="block font-['Inter',sans-serif] text-sm font-medium text-[#0f1629] mb-1.5">
@@ -877,11 +899,19 @@ export function Dashboard() {
                       </div>
                       <div className="flex justify-between text-xs text-slate-600">
                         <span>Issues fixed</span>
-                        <span className="font-mono">{repoResult.results.quality_scores.issues_fixed ?? 0}</span>
+                        <span className="font-mono">
+                          {repoResult.results.quality_scores.issues_fixed ??
+                            repoResult.results.auto_fix?.files_fixed ??
+                            0}
+                        </span>
                       </div>
                       <div className="flex justify-between text-xs text-slate-600">
                         <span>Files improved</span>
-                        <span className="font-mono">{repoResult.results.quality_scores.files_improved ?? 0}</span>
+                        <span className="font-mono">
+                          {repoResult.results.quality_scores.files_improved ??
+                            repoResult.results.auto_fix?.issues_found ??
+                            0}
+                        </span>
                       </div>
                       {repoResult.results.quality_scores.status && (
                         <p className="text-xs text-[#64748b] pt-2 border-t border-slate-100">

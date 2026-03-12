@@ -104,8 +104,9 @@ export function ZipFileProcessingModule() {
       auto_fix: true,
       organize: true,
       include_audit: true,
-      audit_severity:
+      fix_severity:
         processingLevel === "high" ? "high" : processingLevel === "low" ? "low" : "medium",
+      use_enhanced: true,
     };
 
     setError(null);

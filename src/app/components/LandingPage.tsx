@@ -8,7 +8,7 @@ import {
   imgUnsplash2EdIxO2LkI2,
   imgProfileImage,
 } from "../../assets/placeholders";
-import securityCardImage from "../../assets/sec.png";
+import securityCardImage from "../../assets/parss.png";
 import FigmaHero from "../../imports/Hero";
 import FigmaBlock3 from "../../imports/Block3";
 
@@ -264,42 +264,38 @@ function TechnologySection() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] gap-4 sm:gap-6">
-        {/* Card 1 – Unstructured Projects */}
-        <div className="bg-[#f1f5f9] border border-[#e2e8f0] rounded-2xl p-6 sm:p-7 relative overflow-hidden">
-          <div className="relative flex flex-col gap-5">
-            <span className="inline-block bg-[#e2e8f0] rounded-lg px-3 py-1.5 font-['Inter',sans-serif] font-bold text-[#334155] text-xs sm:text-sm w-fit">
-              Unstructured Projects
-            </span>
-            <div className="flex items-baseline gap-3">
-              <span className="font-['Poppins',sans-serif] font-medium text-[#1e293b] text-6xl sm:text-7xl tracking-tight leading-none">
-                1%
-              </span>
-              <span className="font-['Inter',sans-serif] text-[#64748b] text-xs sm:text-sm leading-snug">
-                bypassing website<br />blocks
-              </span>
-            </div>
-            <div className="h-[3px] w-3/4 rounded-full bg-[#cbd5e1]">
-              <div className="h-[3px] w-[4%] rounded-full bg-[#047857]" />
-            </div>
-            <p className="text-[#64748b] text-xs sm:text-sm font-['Inter',sans-serif] leading-relaxed max-w-sm">
-              Hard to navigate legacy systems with scattered files, inconsistent naming, and no clear architecture.
-            </p>
-          </div>
-        </div>
+      {/* Combined technology visual from Figma (Unstructured + Security) */}
+      <div className="rounded-3xl overflow-hidden w-full h-full">
+        <img
+          src={securityCardImage}
+          alt="Unstructured projects and security illustration"
+          className="block w-full h-auto"
+          decoding="async"
+          loading="eager"
+          style={{ imageRendering: "crisp-edges" }}
+        />
+      </div>
 
-        {/* Card 2 – Security: single crisp border only, clarity in UI */}
-        <div className="rounded-3xl overflow-hidden w-full h-full min-h-[260px] sm:min-h-[320px] lg:min-h-[380px] bg-[#f1f5f9] flex items-center justify-center border border-[#94a3b8] [box-shadow:none] outline-none">
+      {/* Spacer below image for breathing room on small screens */}
+      {/* <div className="h-2 sm:h-4" /> */}
+      {/* Old split cards kept here for reference in Git history */}
+      {/*
+      <div className="grid grid-cols-1 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] gap-4 sm:gap-6">
+        <div className="bg-[#f1f5f9] border border-[#e2e8f0] rounded-2xl p-6 sm:p-7 relative overflow-hidden">
+          ...
+        </div>
+        <div className="rounded-3xl overflow-hidden w-full h-full min-h-[260px] sm:min-h-[320px] lg:min-h-[380px]">
           <img
             src={securityCardImage}
             alt="Security – unsafe patterns, hardcoded credentials, injection vulnerabilities, outdated dependencies"
-            className="block w-full h-full object-contain object-center"
+            className="block w-full h-auto"
             decoding="async"
             loading="eager"
             style={{ imageRendering: 'crisp-edges' }}
           />
         </div>
       </div>
+      */}
     </section>
   );
 }
