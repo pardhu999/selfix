@@ -1,4 +1,4 @@
-const BASE_URL = 'http://192.168.100.210:8002';
+const BASE_URL = 'http://20.81.84.111';
 
 // ----- Centralized Authorization -----
 
