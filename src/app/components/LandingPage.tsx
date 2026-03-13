@@ -8,6 +8,7 @@ import {
   imgUnsplash2EdIxO2LkI2,
   imgProfileImage,
 } from "../../assets/placeholders";
+import securityCardImage from "../../assets/parss.png";
 import FigmaHero from "../../imports/Hero";
 import FigmaBlock3 from "../../imports/Block3";
 
@@ -21,7 +22,7 @@ function Header() {
       <div className="max-w-[1360px] mx-auto px-4 sm:px-8 lg:px-12">
         <div className="flex items-center justify-between h-16 md:h-20">
           {/* Logo */}
-          <div className="flex items-center gap-0.5 shrink-0">
+          <div className="flex items-center gap-0.5 shrink-0 whitespace-nowrap">
             <span className="font-['Poppins',sans-serif] font-bold text-2xl text-[#0f7c41] tracking-tight">Self</span>
             <span className="font-['Poppins',sans-serif] font-medium text-2xl text-[#393939] tracking-tight">ix</span>
           </div>
@@ -263,40 +264,38 @@ function TechnologySection() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] gap-4 sm:gap-6">
-        {/* Card 1 – Unstructured Projects */}
-        <div className="bg-white border border-[#dde3ee] rounded-2xl p-6 sm:p-7 relative overflow-hidden">
-          <div className="absolute inset-y-0 right-0 w-1/3 bg-gradient-to-t from-[#ecf5ff] via-[#f5fbff] to-white opacity-70 pointer-events-none" />
-          <div className="relative flex flex-col gap-5">
-            <span className="inline-block bg-white border border-[#e2e8f0] rounded-lg px-3 py-1.5 font-['Inter',sans-serif] font-semibold text-[#0f1629] text-xs sm:text-sm w-fit shadow-[0_4px_12px_rgba(15,23,42,0.04)]">
-              Unstructured Projects
-            </span>
-            <div className="flex items-baseline gap-3">
-              <span className="font-['Poppins',sans-serif] font-medium text-[#111827] text-6xl sm:text-7xl tracking-tight leading-none">
-                1%
-              </span>
-              <span className="font-['Inter',sans-serif] text-[#64748b] text-xs sm:text-sm leading-snug">
-                bypassing website<br />blocks
-              </span>
-            </div>
-            <div className="h-[3px] w-3/4 rounded-full bg-[#e2f3ec]">
-              <div className="h-[3px] w-[6%] rounded-full bg-[#059669]" />
-            </div>
-            <p className="text-[#6b7280] text-xs sm:text-sm font-['Inter',sans-serif] leading-relaxed max-w-sm">
-              Hard to navigate legacy systems with scattered files, inconsistent naming, and no clear architecture.
-            </p>
-          </div>
-        </div>
+      {/* Combined technology visual from Figma (Unstructured + Security) */}
+      <div className="rounded-3xl overflow-hidden w-full h-full">
+        <img
+          src={securityCardImage}
+          alt="Unstructured projects and security illustration"
+          className="block w-full h-auto"
+          decoding="async"
+          loading="eager"
+          style={{ imageRendering: "crisp-edges" }}
+        />
+      </div>
 
-        {/* Card 2 – replaced with provided Security image */}
-        <div className="rounded-3xl overflow-hidden border border-[#d1e5d6]">
+      {/* Spacer below image for breathing room on small screens */}
+      {/* <div className="h-2 sm:h-4" /> */}
+      {/* Old split cards kept here for reference in Git history */}
+      {/*
+      <div className="grid grid-cols-1 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] gap-4 sm:gap-6">
+        <div className="bg-[#f1f5f9] border border-[#e2e8f0] rounded-2xl p-6 sm:p-7 relative overflow-hidden">
+          ...
+        </div>
+        <div className="rounded-3xl overflow-hidden w-full h-full min-h-[260px] sm:min-h-[320px] lg:min-h-[380px]">
           <img
-            src="/src/assets/sec.png"
-            alt="Security"
-            className="w-full h-full object-cover"
+            src={securityCardImage}
+            alt="Security – unsafe patterns, hardcoded credentials, injection vulnerabilities, outdated dependencies"
+            className="block w-full h-auto"
+            decoding="async"
+            loading="eager"
+            style={{ imageRendering: 'crisp-edges' }}
           />
         </div>
       </div>
+      */}
     </section>
   );
 }
@@ -512,12 +511,15 @@ const StepIcons = {
       <line x1="12" y1="3" x2="12" y2="15" />
     </svg>
   ),
+  // Human brain icon for the Multi-Layer Analysis card
   brain: (className?: string) => (
     <svg className={className || "w-6 h-6"} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      {/* Human brain: two hemispheres with center and structure (Lucide-style) */}
-      <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v3a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z" />
-      <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v3a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z" />
-      <path d="M12 12v4M9.5 12h5M12 16v6" />
+      {/* Left hemisphere */}
+      <path d="M10 4a3 3 0 0 0-3 3v1a2.5 2.5 0 0 0-2 2.45V12a2.5 2.5 0 0 0 2 2.45V16a2.5 2.5 0 0 0 2 2.45V21a2 2 0 0 0 2 2" />
+      {/* Right hemisphere */}
+      <path d="M14 4a3 3 0 0 1 3 3v1a2.5 2.5 0 0 1 2 2.45V12a2.5 2.5 0 0 1-2 2.45V16a2.5 2.5 0 0 1-2 2.45V21a2 2 0 0 1-2 2" />
+      {/* Center structure */}
+      <path d="M12 2v7M12 11v3M12 16v3" />
     </svg>
   ),
   wrench: (className?: string) => (
@@ -698,13 +700,20 @@ function LanguageSupportSection() {
     { name: "Ruby", color: "#cc342d" },
     { name: "SQL", color: "#4479a1" },
     { name: "Shell", color: "#4eaa25" },
-    { name: "Laravel", color: "#ff2d20" },
     { name: ".NET", color: "#512bd4" },
   ];
 
   const frameworks = [
-    "React", "Vue", "Angular", "Node.js", "Django", "Spring Boot",
-    "FastAPI", "Express", "Rails", "Next.js",
+    { name: "Django", color: "#065f46" },
+    { name: "Flask", color: "#111827" },
+    { name: "FastAPI", color: "#14b8a6" },
+    { name: "React", color: "#0ea5e9" },
+    { name: "Angular", color: "#ef4444" },
+    { name: "Vue", color: "#22c55e" },
+    { name: "Express", color: "#111827" },
+    { name: "Spring Boot", color: "#22c55e" },
+    { name: "Laravel", color: "#f97316" },
+    { name: ".NET", color: "#6366f1" },
   ];
 
   return (
@@ -743,10 +752,16 @@ function LanguageSupportSection() {
           <div className="flex flex-wrap gap-2.5 justify-center">
             {frameworks.map((fw) => (
               <div
-                key={fw}
-                className="bg-white border border-gray-200 shadow-sm rounded-full px-3.5 py-2"
+                key={fw.name}
+                className="flex items-center gap-2 bg-white border border-gray-200 shadow-sm rounded-full px-3.5 py-2"
               >
-                <span className="font-['Inter',sans-serif] font-medium text-[#334155] text-xs sm:text-sm">{fw}</span>
+                <div
+                  className="w-2.5 h-2.5 rounded-full shrink-0"
+                  style={{ backgroundColor: fw.color }}
+                />
+                <span className="font-['Inter',sans-serif] font-medium text-[#334155] text-xs sm:text-sm">
+                  {fw.name}
+                </span>
               </div>
             ))}
           </div>
@@ -904,7 +919,7 @@ function Footer() {
       <div className="max-w-[1360px] mx-auto px-4 sm:px-8 lg:px-12 pt-10 sm:pt-14 pb-8">
         {/* Logo + divider */}
         <div className="flex items-center gap-4 mb-10">
-          <div className="flex items-center gap-0.5 shrink-0">
+          <div className="flex items-center gap-0.5 shrink-0 whitespace-nowrap">
             <span className="font-['Poppins',sans-serif] font-bold text-xl text-[#0f7c41] tracking-tight">Self</span>
             <span className="font-['Poppins',sans-serif] font-medium text-xl text-[#393939] tracking-tight">ix</span>
           </div>

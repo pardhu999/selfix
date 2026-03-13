@@ -50,11 +50,27 @@ export function ZipFileProcessingModule() {
   const [stepIndex, setStepIndex] = useState(0);
   const [progress, setProgress] = useState(0);
 
+  const validateAndSetFile = (f: File | null | undefined) => {
+    if (!f) return;
+    if (!f.name.toLowerCase().endsWith(".zip")) {
+      setError("Only .zip archives are supported.");
+      setFile(null);
+      return;
+    }
+    if (f.size === 0) {
+      setError("ZIP file is empty. Please upload a non-empty archive.");
+      setFile(null);
+      return;
+    }
+    setError(null);
+    setFile(f);
+  };
+
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     setIsDragging(false);
     const f = e.dataTransfer.files[0];
-    if (f?.name.toLowerCase().endsWith(".zip")) setFile(f);
+    validateAndSetFile(f);
   };
 
   const handleDragOver = (e: React.DragEvent) => {
@@ -66,7 +82,7 @@ export function ZipFileProcessingModule() {
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
-    if (f?.name.toLowerCase().endsWith(".zip")) setFile(f);
+    validateAndSetFile(f);
     e.target.value = "";
   };
 
@@ -78,12 +94,19 @@ export function ZipFileProcessingModule() {
       return;
     }
 
+    if (file.size === 0) {
+      setError("ZIP file is empty. Please upload a non-empty archive.");
+      setFile(null);
+      return;
+    }
+
     const params: ZipProcessParams = {
       auto_fix: true,
       organize: true,
       include_audit: true,
-      audit_severity:
+      fix_severity:
         processingLevel === "high" ? "high" : processingLevel === "low" ? "low" : "medium",
+      use_enhanced: true,
     };
 
     setError(null);

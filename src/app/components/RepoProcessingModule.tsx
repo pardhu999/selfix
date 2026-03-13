@@ -15,10 +15,19 @@ import {
   Key,
   Loader2,
 } from "lucide-react";
-export type RepoSubmitPayload = unknown;
+import {
+  repoProcess,
+  privateRepoSsh,
+  type RepoProcessParams,
+  type RepoProcessResponse,
+  type PrivateRepoSshParams,
+  type PrivateRepoSshResponse,
+} from "../../constant/api";
 
-export function isPrivateSshPayload(_p: RepoSubmitPayload): _p is never {
-  return false;
+export type RepoSubmitPayload = RepoProcessResponse | PrivateRepoSshResponse;
+
+export function isPrivateSshPayload(p: RepoSubmitPayload): p is PrivateRepoSshResponse {
+  return (p as PrivateRepoSshResponse)?.authentication_method != null;
 }
 
 interface RepoProcessingModuleProps {
@@ -121,11 +130,69 @@ export function RepoProcessingModule({
   };
 
   const handleSubmit = async () => {
+    if (!isFormValid()) {
+      setError("Please fill in all required repository details.");
+      return;
+    }
+
     setError(null);
-    // API calls temporarily disabled
     setLoading(true);
+
+    const url = (repoUrl.trim() || sshUrl.trim()).trim();
+    const baseBranch = branch.trim() || "main";
+    const finalTargetBranch =
+      targetBranch === "same"
+        ? baseBranch
+        : (newBranchName.trim() || `${baseBranch}-processed`);
+
+    const severity: "high" | "medium" | "low" = auditSeverity;
+    const commit = commitMessage.trim() || undefined;
+    const token = accessToken.trim() || undefined;
+    const gitUser = gitUsername.trim() || undefined;
+
     try {
-      onSubmit({});
+      if (repoTab === "public" || (repoTab === "private" && authMethod === "token")) {
+        // Public repository or private with access token -> /repo-process
+        const params: RepoProcessParams = {
+          repository_url: url,
+          branch: baseBranch,
+          target_branch: finalTargetBranch,
+          auto_fix: autoFix,
+          organize,
+          push_changes: pushChanges,
+          include_audit: includeAudit,
+          fix_severity: severity,
+          use_enhanced: true,
+          commit_message: commit,
+        };
+        if (token) {
+          params.access_token = token;
+        }
+        const res = await repoProcess(params);
+        onSubmit(res);
+      } else {
+        // Private repository with SSH key -> /private-repo-ssh
+        const payload: PrivateRepoSshParams = {
+          ssh_repo_url: url,
+          ssh_key_content: sshKeyContent.trim(),
+          auto_fix: autoFix,
+          organize,
+          push_changes: pushChanges,
+          branch: baseBranch,
+          target_branch: finalTargetBranch,
+          include_audit: includeAudit,
+          audit_severity: severity,
+          commit_message: commit,
+        };
+        if (token) {
+          payload.access_token = token;
+        }
+        if (gitUser) {
+          payload.git_username = gitUser;
+        }
+        const res = await privateRepoSsh(payload);
+        onSubmit(res);
+      }
       setError(null);
     } catch (err) {
       const message = err instanceof Error ? err.message : "Repo process request failed.";

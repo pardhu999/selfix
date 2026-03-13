@@ -3,7 +3,7 @@ import { useNavigate } from "react-router";
 import { useAuth } from "./AuthContext";
 import { ZipFileProcessingModule } from "./ZipFileProcessingModule";
 import { ScoreGenModule } from "./ScoreGenModule";
-import { GitBranch, Wrench, BarChart3, Sparkles, CheckCircle2, Link2, Lock, Key, Eye, EyeOff, Globe, X, Menu, LogOut, Zap, Activity, Target } from "lucide-react";
+import { GitBranch, Wrench, BarChart3, Sparkles, CheckCircle2, Link2, Lock, Key, Eye, EyeOff, Globe, X, Menu, LogOut, Zap, Activity, Target, TrendingUp, Package } from "lucide-react";
 import {
   repoProcess,
   privateRepoSsh,
@@ -77,6 +77,7 @@ export function Dashboard() {
   const [repoResult, setRepoResult] = useState<RepoProcessResponse | PrivateRepoSshResponse | null>(null);
   const [repoStepIndex, setRepoStepIndex] = useState(0);
   const [repoProgress, setRepoProgress] = useState(0);
+  const [showTargetBranchHint, setShowTargetBranchHint] = useState(false);
 
   const displayName = user?.name || (user?.email ? user.email.split("@")[0] : "User");
 
@@ -686,12 +687,33 @@ export function Dashboard() {
               <select
                 value={targetBranch}
                 onChange={(e) => setTargetBranch(e.target.value as "same" | "new")}
+                onClick={() => setShowTargetBranchHint(true)}
+                onFocus={() => setShowTargetBranchHint(true)}
                 className="w-full max-w-md px-4 py-2.5 border border-gray-200 rounded-lg font-['Inter',sans-serif] text-sm text-[#0f1629] focus:outline-none focus:ring-2 focus:ring-[#0f7c41]/20 focus:border-[#0f7c41]"
               >
                 <option value="same">Same branch</option>
                 <option value="new">New branch</option>
               </select>
+              {showTargetBranchHint && (
+                <p className="mt-1.5 text-xs text-[#94a3b8] font-['Inter',sans-serif]">
+                  Decide whether to reuse the current branch or create a new one for Selfix changes.
+                </p>
+              )}
             </div>
+            {targetBranch === "same" && (
+              <div>
+                <label className="block font-['Inter',sans-serif] text-sm font-medium text-[#0f1629] mb-1.5">
+                  Target branch
+                </label>
+                <input
+                  type="text"
+                  value={branch}
+                  onChange={(e) => setBranch(e.target.value)}
+                  placeholder={branch || "Same as source branch"}
+                  className="w-full max-w-md px-4 py-2.5 border border-gray-200 rounded-lg font-['Inter',sans-serif] text-sm text-[#0f1629] placeholder:text-[#94a3b8] bg-white"
+                />
+              </div>
+            )}
             {targetBranch === "new" && (
               <div>
                 <label className="block font-['Inter',sans-serif] text-sm font-medium text-[#0f1629] mb-1.5">
@@ -774,6 +796,189 @@ export function Dashboard() {
               </div>
             )}
           </div>
+
+          {/* Results Summary — user-friendly view of backend response */}
+          {repoResult && !repoError && "results" in repoResult && (
+            (repoResult.results?.organize || repoResult.results?.quality_scores || repoResult.results?.audit) ? (
+              <div className="mt-6 grid gap-4 md:grid-cols-3 font-['Inter',sans-serif]">
+                {/* Organize */}
+                {repoResult.results?.organize && (
+                  <div className="bg-white border border-gray-100 rounded-xl p-5 md:col-span-1">
+                    <div className="flex items-center gap-2 mb-4">
+                      <div className="w-9 h-9 rounded-lg bg-[#0f7c41]/10 flex items-center justify-center text-[#0f7c41]">
+                        <Package size={18} />
+                      </div>
+                      <h3 className="font-['Poppins',sans-serif] font-semibold text-[#0f1629] text-base">
+                        Organization
+                      </h3>
+                    </div>
+                    <div className="space-y-3 text-sm">
+                      <div className="flex justify-between items-baseline gap-2">
+                        <span className="text-[#64748b]">Files organized</span>
+                        <span className="font-semibold text-slate-900 font-mono">
+                          {repoResult.results.organize.files_organized ?? 0}
+                        </span>
+                      </div>
+
+                      {!!repoResult.results.organize.detected_languages?.length && (
+                        <div className="pt-2 border-t border-slate-100">
+                          <p className="text-xs text-[#64748b] mb-2">Detected languages</p>
+                          <div className="flex flex-wrap gap-2">
+                            {repoResult.results.organize.detected_languages.map((l) => (
+                              <span key={l} className="text-xs px-2 py-1 rounded-full bg-slate-100 text-slate-700">
+                                {l}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {!!repoResult.results.organize.detected_frameworks?.length && (
+                        <div className="pt-2 border-t border-slate-100">
+                          <p className="text-xs text-[#64748b] mb-2">Detected frameworks</p>
+                          <div className="flex flex-wrap gap-2">
+                            {repoResult.results.organize.detected_frameworks.map((f) => (
+                              <span key={f} className="text-xs px-2 py-1 rounded-full bg-[#2563eb]/10 text-[#2563eb]">
+                                {f}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Quality scores */}
+                {repoResult.results?.quality_scores && (
+                  <div className="bg-white border border-gray-100 rounded-xl p-5 md:col-span-1">
+                    <div className="flex items-center gap-2 mb-4">
+                      <div className="w-9 h-9 rounded-lg bg-[#0f7c41]/10 flex items-center justify-center text-[#0f7c41]">
+                        <TrendingUp size={18} />
+                      </div>
+                      <h3 className="font-['Poppins',sans-serif] font-semibold text-[#0f1629] text-base">
+                        Quality Scores
+                      </h3>
+                    </div>
+                    <div className="space-y-3 text-sm">
+                      <div className="flex justify-between items-baseline gap-2">
+                        <span className="text-[#64748b]">Before</span>
+                        <span className="font-semibold text-slate-900">
+                          {repoResult.results.quality_scores.score_before?.toFixed?.(1) ?? repoResult.results.quality_scores.score_before}{" "}
+                          <span className="text-xs font-normal text-slate-500">/ 100</span>
+                        </span>
+                      </div>
+                      <div className="flex justify-between items-baseline gap-2">
+                        <span className="text-[#64748b]">After</span>
+                        <span className="font-semibold text-slate-900">
+                          {repoResult.results.quality_scores.score_after?.toFixed?.(1) ?? repoResult.results.quality_scores.score_after}{" "}
+                          <span className="text-xs font-normal text-slate-500">/ 100</span>
+                        </span>
+                      </div>
+                      <div className="pt-2 border-t border-slate-100 flex justify-between items-center">
+                        <span className="text-[#64748b]">Improvement</span>
+                        <span
+                          className={`font-medium ${
+                            (repoResult.results.quality_scores.improvement ?? 0) > 0
+                              ? "text-emerald-600"
+                              : (repoResult.results.quality_scores.improvement ?? 0) < 0
+                                ? "text-red-600"
+                                : "text-slate-600"
+                          }`}
+                        >
+                          {repoResult.results.quality_scores.improvement != null
+                            ? `${repoResult.results.quality_scores.improvement >= 0 ? "+" : ""}${Number(repoResult.results.quality_scores.improvement).toFixed(1)}`
+                            : "—"}
+                          {repoResult.results.quality_scores.improvement_percentage != null && (
+                            <span className="ml-1 text-xs">
+                              ({repoResult.results.quality_scores.improvement_percentage >= 0 ? "+" : ""}
+                              {Number(repoResult.results.quality_scores.improvement_percentage).toFixed(1)}%)
+                            </span>
+                          )}
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-xs text-slate-600">
+                        <span>Issues fixed</span>
+                        <span className="font-mono">
+                          {repoResult.results.quality_scores.issues_fixed ??
+                            repoResult.results.auto_fix?.files_fixed ??
+                            0}
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-xs text-slate-600">
+                        <span>Files improved</span>
+                        <span className="font-mono">
+                          {repoResult.results.quality_scores.files_improved ??
+                            repoResult.results.auto_fix?.issues_found ??
+                            0}
+                        </span>
+                      </div>
+                      {repoResult.results.quality_scores.status && (
+                        <p className="text-xs text-[#64748b] pt-2 border-t border-slate-100">
+                          {repoResult.results.quality_scores.status}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Audit */}
+                {repoResult.results?.audit && (
+                  <div className="bg-white border border-gray-100 rounded-xl p-5 md:col-span-1">
+                    <div className="flex items-center gap-2 mb-4">
+                      <div className="w-9 h-9 rounded-lg bg-[#2563eb]/10 flex items-center justify-center text-[#2563eb]">
+                        <BarChart3 size={18} />
+                      </div>
+                      <h3 className="font-['Poppins',sans-serif] font-semibold text-[#0f1629] text-base">
+                        Code Quality Report
+                      </h3>
+                    </div>
+                    <div className="space-y-3 text-sm">
+                      <div className="flex justify-between items-baseline gap-2">
+                        <span className="text-[#64748b]">Quality score</span>
+                        <span className="font-semibold text-slate-900">
+                          {repoResult.results.audit.quality_score?.toFixed?.(1) ?? repoResult.results.audit.quality_score}{" "}
+                          <span className="text-xs font-normal text-slate-500">/ 100</span>
+                        </span>
+                      </div>
+                      <div className="flex justify-between items-baseline gap-2">
+                        <span className="text-[#64748b]">Quality level</span>
+                        <span className="font-medium text-slate-900 capitalize">
+                          {repoResult.results.audit.quality_level?.toLowerCase?.().replace?.(/_/g, " ") ?? repoResult.results.audit.quality_level ?? "—"}
+                        </span>
+                      </div>
+                      {repoResult.results.audit.production_readiness && (
+                        <div className="pt-2 border-t border-slate-100">
+                          <p className="text-xs text-[#64748b] mb-1">Production readiness</p>
+                          <p className="text-xs text-slate-700">{repoResult.results.audit.production_readiness}</p>
+                        </div>
+                      )}
+                      <div className="flex justify-between text-xs text-slate-600">
+                        <span>Severity</span>
+                        <span className="font-medium capitalize">{repoResult.results.audit.severity?.toLowerCase?.() ?? repoResult.results.audit.severity ?? "—"}</span>
+                      </div>
+                      <div className="flex justify-between text-xs text-slate-600">
+                        <span>Total issues</span>
+                        <span className="font-mono">{repoResult.results.audit.total_issues ?? 0}</span>
+                      </div>
+                      <div className="flex justify-between text-xs text-slate-600">
+                        <span>Security issues</span>
+                        <span className="font-mono">{repoResult.results.audit.security_issues ?? 0}</span>
+                      </div>
+                      {(repoResult.results.audit.files_fixed != null || repoResult.results.audit.fix_bonus_applied != null) && (
+                        <div className="pt-2 border-t border-slate-100 flex justify-between text-xs text-slate-600">
+                          <span>Files fixed / bonus</span>
+                          <span className="font-mono">
+                            {repoResult.results.audit.files_fixed ?? 0} / {repoResult.results.audit.fix_bonus_applied ?? 0}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : null
+          )}
 
           {/* Processing Steps Preview */}
           <div className="mt-8 bg-white border border-gray-100 rounded-xl p-6">
