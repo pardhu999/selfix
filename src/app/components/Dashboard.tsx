@@ -276,7 +276,7 @@ export function Dashboard() {
       >
         {/* Logo */}
         <div className="flex items-center justify-between px-6 h-[65px] border-b border-gray-50 shrink-0">
-          <div className="flex items-center gap-1.5 font-['Poppins',sans-serif]" style={{ letterSpacing: "-0.48px" }}>
+          <div className="flex items-center gap-0 font-['Poppins',sans-serif]" style={{ letterSpacing: "-0.48px" }}>
             <span className="text-[22px]" style={{ fontWeight: 700 }}>
               <span className="text-[#0f7c41]">Self</span>
               <span className="text-[#393939]">ix</span>
