@@ -59,7 +59,7 @@ export function AuthPage() {
         {/* Card */}
         <div className="bg-white rounded-2xl border border-gray-100 shadow-[0_4px_24px_rgba(0,0,0,0.04)] p-6 sm:p-8 lg:p-10">
           {/* Logo */}
-          <div className="flex items-center gap-1 mb-6 sm:mb-8 font-['Poppins',sans-serif]" style={{ letterSpacing: "-0.48px" }}>
+        <div className="flex items-center gap-0 mb-6 sm:mb-8 font-['Poppins',sans-serif]" style={{ letterSpacing: "-0.48px" }}>
             <span className="text-[#0f7c41] text-xl sm:text-2xl" style={{ fontWeight: 700 }}>Self</span>
             <span className="text-[#393939] text-xl sm:text-2xl" style={{ fontWeight: 500 }}>ix</span>
           </div>

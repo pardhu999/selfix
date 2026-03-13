@@ -89,6 +89,24 @@ export function Dashboard() {
     "Commit and push",
   ];
 
+  const handleBranchChange = (value: string) => {
+    // Allow only alphabets and numbers in branch input
+    const sanitized = value.replace(/[^a-zA-Z0-9]/g, "");
+    setBranch(sanitized);
+  };
+
+  const handleNewBranchNameChange = (value: string) => {
+    // Allow only alphabets and numbers in target/new branch input
+    const sanitized = value.replace(/[^a-zA-Z0-9]/g, "");
+    setNewBranchName(sanitized);
+  };
+
+  const handleCommitMessageChange = (value: string) => {
+    // Allow only alphabets (and spaces) in commit message
+    const sanitized = value.replace(/[^a-zA-Z\s]/g, "");
+    setCommitMessage(sanitized);
+  };
+
   const isRepoFormValid = (() => {
     const hasUrl = (repoUrl.trim() || sshUrl.trim()).length > 0;
     const hasBranch = branch.trim().length > 0;
@@ -276,7 +294,7 @@ export function Dashboard() {
       >
         {/* Logo */}
         <div className="flex items-center justify-between px-6 h-[65px] border-b border-gray-50 shrink-0">
-          <div className="flex items-center gap-1.5 font-['Poppins',sans-serif]" style={{ letterSpacing: "-0.48px" }}>
+          <div className="flex items-center gap-0 font-['Poppins',sans-serif]" style={{ letterSpacing: "-0.48px" }}>
             <span className="text-[22px]" style={{ fontWeight: 700 }}>
               <span className="text-[#0f7c41]">Self</span>
               <span className="text-[#393939]">ix</span>
@@ -527,7 +545,7 @@ export function Dashboard() {
                     type="text"
                     autoComplete="off"
                     value={branch}
-                    onChange={(e) => setBranch(e.target.value)}
+                    onChange={(e) => handleBranchChange(e.target.value)}
                     placeholder="main"
                     className="w-full px-4 py-2.5 border border-gray-200 rounded-lg font-['Inter',sans-serif] text-sm text-[#0f1629] placeholder:text-[#94a3b8] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/20 focus:border-[#2563eb] bg-white"
                   />
@@ -580,14 +598,24 @@ export function Dashboard() {
                   <p className="text-xs text-[#64748b] font-['Inter',sans-serif] mb-1.5">
                     Or use Access Token (for private repository or rate limit increases).
                   </p>
-                  <input
-                    type="password"
-                    autoComplete="new-password"
-                    value={accessToken}
-                    onChange={(e) => setAccessToken(e.target.value)}
-                    placeholder="••••••••"
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-lg font-['Inter',sans-serif] text-sm text-[#0f1629] placeholder:text-[#94a3b8] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/20 focus:border-[#2563eb] bg-white"
-                  />
+                  <div className="relative">
+                    <input
+                      type={showAccessToken ? "text" : "password"}
+                      autoComplete="new-password"
+                      value={accessToken}
+                      onChange={(e) => setAccessToken(e.target.value)}
+                      placeholder="••••••••"
+                      className="w-full pr-10 px-4 py-2.5 border border-gray-200 rounded-lg font-['Inter',sans-serif] text-sm text-[#0f1629] placeholder:text-[#94a3b8] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/20 focus:border-[#2563eb] bg-white"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowAccessToken((prev) => !prev)}
+                      className="absolute inset-y-0 right-0 flex items-center pr-3 text-[#94a3b8] hover:text-[#64748b]"
+                      aria-label={showAccessToken ? "Hide access token" : "Show access token"}
+                    >
+                      {showAccessToken ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </button>
+                  </div>
                 </div>
                 <div>
                   <label className="block font-['Inter',sans-serif] text-sm font-medium text-[#0f1629] mb-1.5">
@@ -597,7 +625,7 @@ export function Dashboard() {
                     type="text"
                     autoComplete="off"
                     value={branch}
-                    onChange={(e) => setBranch(e.target.value)}
+                    onChange={(e) => handleBranchChange(e.target.value)}
                     placeholder="main"
                     className="w-full px-4 py-2.5 border border-gray-200 rounded-lg font-['Inter',sans-serif] text-sm text-[#0f1629] placeholder:text-[#94a3b8] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/20 focus:border-[#2563eb] bg-white"
                   />
@@ -708,7 +736,7 @@ export function Dashboard() {
                 <input
                   type="text"
                   value={branch}
-                  onChange={(e) => setBranch(e.target.value)}
+                  onChange={(e) => handleBranchChange(e.target.value)}
                   placeholder={branch || "Same as source branch"}
                   className="w-full max-w-md px-4 py-2.5 border border-gray-200 rounded-lg font-['Inter',sans-serif] text-sm text-[#0f1629] placeholder:text-[#94a3b8] bg-white"
                 />
@@ -722,7 +750,7 @@ export function Dashboard() {
                 <input
                   type="text"
                   value={newBranchName}
-                  onChange={(e) => setNewBranchName(e.target.value)}
+                  onChange={(e) => handleNewBranchNameChange(e.target.value)}
                   placeholder={`e.g. ${branch}-processed`}
                   className="w-full max-w-md px-4 py-2.5 border border-gray-200 rounded-lg font-['Inter',sans-serif] text-sm text-[#0f1629] placeholder:text-[#94a3b8] focus:outline-none focus:ring-2 focus:ring-[#0f7c41]/20 focus:border-[#0f7c41]"
                 />
@@ -735,7 +763,7 @@ export function Dashboard() {
               <input
                 type="text"
                 value={commitMessage}
-                onChange={(e) => setCommitMessage(e.target.value)}
+                onChange={(e) => handleCommitMessageChange(e.target.value)}
                 placeholder="Auto fix and organize code"
                 className="w-full max-w-md px-4 py-2.5 border border-gray-200 rounded-lg font-['Inter',sans-serif] text-sm text-[#0f1629] placeholder:text-[#94a3b8] focus:outline-none focus:ring-2 focus:ring-[#0f7c41]/20 focus:border-[#0f7c41]"
               />
