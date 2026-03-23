@@ -32,8 +32,10 @@ export function AuthPage() {
       }
       navigate("/dashboard");
     } catch (err) {
-      // `fetch` కి network సమస్య వచ్చినప్పుడు (offline/low internet) సాధారణంగా TypeError వస్తుంది.
-      // అప్పుడు "Something went wrong..." బదులు user-friendly message చూపిస్తాం.
+      // When `fetch` fails due to network issues (offline/low internet), it
+      // usually throws a TypeError.
+      // In that case, show a user-friendly message instead of
+      // "Something went wrong...".
       const message = err instanceof Error ? err.message : "";
       const looksLikeNetworkIssue =
         (typeof navigator !== "undefined" && navigator.onLine === false) ||
