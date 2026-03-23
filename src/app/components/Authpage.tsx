@@ -31,8 +31,23 @@ export function AuthPage() {
         await signup(name, email, password);
       }
       navigate("/dashboard");
-    } catch {
-      setError("Something went wrong. Please try again.");
+    } catch (err) {
+      // `fetch` కి network సమస్య వచ్చినప్పుడు (offline/low internet) సాధారణంగా TypeError వస్తుంది.
+      // అప్పుడు "Something went wrong..." బదులు user-friendly message చూపిస్తాం.
+      const message = err instanceof Error ? err.message : "";
+      const looksLikeNetworkIssue =
+        (typeof navigator !== "undefined" && navigator.onLine === false) ||
+        /failed to fetch|networkerror|econn(or)?reset|enotfound|timed out|timeout/i.test(
+          message
+        );
+
+      if (looksLikeNetworkIssue) {
+        setError(
+          "Your internet connection seems unstable. Please check your connection and try again."
+        );
+      } else {
+        setError("Something went wrong. Please try again.");
+      }
     } finally {
       setLoading(false);
     }
