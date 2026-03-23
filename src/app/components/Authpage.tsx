@@ -31,8 +31,25 @@ export function AuthPage() {
         await signup(name, email, password);
       }
       navigate("/dashboard");
-    } catch {
-      setError("Something went wrong. Please try again.");
+    } catch (err) {
+      // When `fetch` fails due to network issues (offline/low internet), it
+      // usually throws a TypeError.
+      // In that case, show a user-friendly message instead of
+      // "Something went wrong...".
+      const message = err instanceof Error ? err.message : "";
+      const looksLikeNetworkIssue =
+        (typeof navigator !== "undefined" && navigator.onLine === false) ||
+        /failed to fetch|networkerror|econn(or)?reset|enotfound|timed out|timeout/i.test(
+          message
+        );
+
+      if (looksLikeNetworkIssue) {
+        setError(
+          "Your internet connection seems unstable. Please check your connection and try again."
+        );
+      } else {
+        setError("Something went wrong. Please try again.");
+      }
     } finally {
       setLoading(false);
     }

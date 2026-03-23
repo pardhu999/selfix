@@ -67,10 +67,10 @@ export function Dashboard() {
   const [sshUrl, setSshUrl] = useState("");
   const [accessToken, setAccessToken] = useState("");
   const [sshKeyContent, setSshKeyContent] = useState("");
-  const [branch, setBranch] = useState("");
+  const [branchName, setBranchName] = useState("");
   const [processingLevel, setProcessingLevel] = useState<"low" | "medium" | "high">("medium");
-  const [targetBranch, setTargetBranch] = useState<"same" | "new">("same");
-  const [newBranchName, setNewBranchName] = useState("");
+  const [targetBranchOption, setTargetBranchOption] = useState<"same" | "new">("same");
+  const [targetBranch, setTargetBranch] = useState("");
   const [commitMessage, setCommitMessage] = useState("Auto fix and organize code");
   const [repoLoading, setRepoLoading] = useState(false);
   const [repoError, setRepoError] = useState<string | null>(null);
@@ -92,13 +92,13 @@ export function Dashboard() {
   const handleBranchChange = (value: string) => {
     // Allow only alphabets and numbers in branch input
     const sanitized = value.replace(/[^a-zA-Z0-9]/g, "");
-    setBranch(sanitized);
+    setBranchName(sanitized);
   };
 
-  const handleNewBranchNameChange = (value: string) => {
+  const handleTargetBranchChange = (value: string) => {
     // Allow only alphabets and numbers in target/new branch input
     const sanitized = value.replace(/[^a-zA-Z0-9]/g, "");
-    setNewBranchName(sanitized);
+    setTargetBranch(sanitized);
   };
 
   const handleCommitMessageChange = (value: string) => {
@@ -109,10 +109,10 @@ export function Dashboard() {
 
   const isRepoFormValid = (() => {
     const hasUrl = (repoUrl.trim() || sshUrl.trim()).length > 0;
-    const hasBranch = branch.trim().length > 0;
-    const hasNewBranchName = targetBranch !== "new" || newBranchName.trim().length > 0;
+    const hasBranch = branchName.trim().length > 0;
+    const hasTargetBranchName = targetBranch.trim().length > 0;
     const hasCommitMessage = commitMessage.trim().length > 0;
-    if (!hasUrl || !hasBranch || !hasNewBranchName || !hasCommitMessage) return false;
+    if (!hasUrl || !hasBranch || !hasTargetBranchName || !hasCommitMessage) return false;
     if (repoType === "private") {
       if (privateAuthMethod === "token" && !accessToken.trim()) return false;
       if (privateAuthMethod === "ssh" && !sshKeyContent.trim()) return false;
@@ -130,9 +130,9 @@ export function Dashboard() {
     setSshUrl("");
     setAccessToken("");
     setSshKeyContent("");
-    setBranch("");
-    setTargetBranch("same");
-    setNewBranchName("");
+    setBranchName("");
+    setTargetBranchOption("same");
+    setTargetBranch("");
     setRepoError(null);
     setRepoResult(null);
   };
@@ -168,13 +168,13 @@ export function Dashboard() {
       }
     }
 
-    if (!branch.trim()) {
+    if (!branchName.trim()) {
       setRepoError("Please enter a branch name (e.g. main or master).");
       return;
     }
 
-    if (targetBranch === "new" && !newBranchName.trim()) {
-      setRepoError("Please enter a name for the new branch.");
+    if (!targetBranch.trim()) {
+      setRepoError("Please enter a target branch name.");
       return;
     }
 
@@ -183,10 +183,8 @@ export function Dashboard() {
       return;
     }
 
-    const finalTargetBranch =
-      targetBranch === "same"
-        ? branch.trim() || "main"
-        : (newBranchName.trim() || `${branch || "main"}-processed`);
+    const finalBranch = branchName.trim() || "main";
+    const finalTargetBranch = targetBranch.trim() || finalBranch;
 
     const auditSeverity: RepoProcessParams["audit_severity"] =
       processingLevel === "high" ? "high" : processingLevel === "low" ? "low" : "medium";
@@ -201,7 +199,7 @@ export function Dashboard() {
         // Public repo, or private repo using HTTPS + access token -> /repo-process
         const params: RepoProcessParams = {
           repository_url,
-          branch: branch.trim() || "main",
+          branch: finalBranch,
           target_branch: finalTargetBranch,
           auto_fix: true,
           organize: true,
@@ -227,7 +225,7 @@ export function Dashboard() {
           auto_fix: true,
           organize: true,
           push_changes: true,
-          branch: branch.trim() || "main",
+          branch: finalBranch,
           target_branch: finalTargetBranch,
           include_audit: true,
           audit_severity: auditSeverity,
@@ -357,31 +355,33 @@ export function Dashboard() {
       {/* Main content */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Header — left (menu + title) | right (avatar + name + Logout) */}
-        <header className="h-14 bg-white border-b border-gray-200 flex items-center justify-between px-6 shrink-0 gap-4">
-          <div className="flex items-center gap-3 min-w-0 flex-1">
+        <header className="h-14 bg-white border-b border-gray-200 flex items-center justify-between px-3 sm:px-6 shrink-0 gap-2 sm:gap-4">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
             <button type="button" onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 text-[#64748b] hover:text-[#393939] shrink-0" aria-label="Open menu">
               <Menu size={20} />
             </button>
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-lg bg-[#0f7c41]/10 flex items-center justify-center shrink-0">
+            <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-[#0f7c41]/10 flex items-center justify-center shrink-0">
                 {headerTitle.icon}
               </div>
-              <h1 className="font-['Poppins',sans-serif] font-semibold text-[#0f1629] text-xl truncate">
+              <h1 className="min-w-0 font-['Poppins',sans-serif] font-semibold text-[#0f1629] text-base sm:text-lg md:text-xl leading-tight truncate">
                 {headerTitle.label}
               </h1>
             </div>
           </div>
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <div className="w-8 h-8 rounded-full bg-[#0f7c41]/10 flex items-center justify-center">
               <span className="font-['Inter',sans-serif] text-sm font-semibold text-[#0f7c41]">{avatarLetter}</span>
             </div>
-            <span className="font-['Inter',sans-serif] text-sm text-[#393939] truncate max-w-[120px]">{displayName}</span>
+            <span className="hidden sm:inline font-['Inter',sans-serif] text-sm text-[#393939] truncate max-w-[140px]">
+              {displayName}
+            </span>
             <button
               onClick={handleLogout}
               className="flex items-center gap-1.5 font-['Inter',sans-serif] text-sm text-[#64748b] hover:text-[#393939] transition-colors"
             >
               <LogOut size={16} className="shrink-0" />
-              Logout
+              <span className="hidden sm:inline">Logout</span>
             </button>
           </div>
         </header>
@@ -544,7 +544,7 @@ export function Dashboard() {
                   <input
                     type="text"
                     autoComplete="off"
-                    value={branch}
+                    value={branchName}
                     onChange={(e) => handleBranchChange(e.target.value)}
                     placeholder="main"
                     className="w-full px-4 py-2.5 border border-gray-200 rounded-lg font-['Inter',sans-serif] text-sm text-[#0f1629] placeholder:text-[#94a3b8] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/20 focus:border-[#2563eb] bg-white"
@@ -624,7 +624,7 @@ export function Dashboard() {
                   <input
                     type="text"
                     autoComplete="off"
-                    value={branch}
+                    value={branchName}
                     onChange={(e) => handleBranchChange(e.target.value)}
                     placeholder="main"
                     className="w-full px-4 py-2.5 border border-gray-200 rounded-lg font-['Inter',sans-serif] text-sm text-[#0f1629] placeholder:text-[#94a3b8] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/20 focus:border-[#2563eb] bg-white"
@@ -713,8 +713,14 @@ export function Dashboard() {
                 Target Branch for Changes <span className="text-red-600" aria-label="Required"> *</span>
               </label>
               <select
-                value={targetBranch}
-                onChange={(e) => setTargetBranch(e.target.value as "same" | "new")}
+                value={targetBranchOption}
+                onChange={(e) => {
+                  const option = e.target.value as "same" | "new";
+                  setTargetBranchOption(option);
+                  if (option === "same" && branchName.trim()) {
+                    setTargetBranch(branchName.trim());
+                  }
+                }}
                 onClick={() => setShowTargetBranchHint(true)}
                 onFocus={() => setShowTargetBranchHint(true)}
                 className="w-full max-w-md px-4 py-2.5 border border-gray-200 rounded-lg font-['Inter',sans-serif] text-sm text-[#0f1629] focus:outline-none focus:ring-2 focus:ring-[#0f7c41]/20 focus:border-[#0f7c41]"
@@ -728,30 +734,30 @@ export function Dashboard() {
                 </p>
               )}
             </div>
-            {targetBranch === "same" && (
+            {targetBranchOption === "same" && (
               <div>
                 <label className="block font-['Inter',sans-serif] text-sm font-medium text-[#0f1629] mb-1.5">
                   Target branch
                 </label>
                 <input
                   type="text"
-                  value={branch}
-                  onChange={(e) => handleBranchChange(e.target.value)}
-                  placeholder={branch || "Same as source branch"}
+                  value={targetBranch}
+                  onChange={(e) => handleTargetBranchChange(e.target.value)}
+                  placeholder={targetBranch || "Same as source branch"}
                   className="w-full max-w-md px-4 py-2.5 border border-gray-200 rounded-lg font-['Inter',sans-serif] text-sm text-[#0f1629] placeholder:text-[#94a3b8] bg-white"
                 />
               </div>
             )}
-            {targetBranch === "new" && (
+            {targetBranchOption === "new" && (
               <div>
                 <label className="block font-['Inter',sans-serif] text-sm font-medium text-[#0f1629] mb-1.5">
                   New Branch Name <span className="text-red-600" aria-label="Required"> *</span>
                 </label>
                 <input
                   type="text"
-                  value={newBranchName}
-                  onChange={(e) => handleNewBranchNameChange(e.target.value)}
-                  placeholder={`e.g. ${branch}-processed`}
+                  value={targetBranch}
+                  onChange={(e) => handleTargetBranchChange(e.target.value)}
+                  placeholder={branchName ? `e.g. ${branchName}-processed` : "e.g. main-processed"}
                   className="w-full max-w-md px-4 py-2.5 border border-gray-200 rounded-lg font-['Inter',sans-serif] text-sm text-[#0f1629] placeholder:text-[#94a3b8] focus:outline-none focus:ring-2 focus:ring-[#0f7c41]/20 focus:border-[#0f7c41]"
                 />
               </div>

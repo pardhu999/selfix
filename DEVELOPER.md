@@ -8,6 +8,11 @@ This document is for developers working on the Selfix codebase: setup, architect
 
 - **Node**: 18+ recommended.
 - **Package manager**: pnpm (or npm/yarn). Scripts below use `pnpm`.
+- **Type definitions**: Install Node types for best TypeScript/editor support with the Vite config:
+
+```bash
+pnpm install -D @types/node
+```
 
 ```bash
 pnpm install
@@ -54,6 +59,7 @@ Protected route: `ProtectedDashboard` checks `useAuth().user`; if missing, redir
 - **`src/app/components/Dashboard.tsx`** — Tabs: Repository (public/private), ZIP File, Score Gen. Uses `repoProcess`, `privateRepoSsh`, `zipProcess`, `auditTiered` from `api.ts`.
 - **`src/app/components/LandingPage.tsx`** — Home page and marketing sections (FigmaBlock3, etc.).
 - **`src/imports/`** — Figma-derived or legacy UI (Block3, Hero, MainPage, SVGs). Prefer `app/components` for new features.
+- **Module aliases** — Vite resolves `@` to `src`, so prefer imports like `@/app/components/Dashboard` over long relative paths.
 
 ---
 

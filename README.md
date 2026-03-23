@@ -24,6 +24,7 @@ Selfix is a web application for validating, fixing, and organizing code. It supp
 
 - Node.js (recommended: 18+)
 - pnpm (or npm/yarn)
+- TypeScript tooling with Node types (install `@types/node` for best editor support with Vite config)
 
 ### Install and run
 
@@ -72,6 +73,7 @@ src/
 
 - **API base URL** — Edit `BASE_URL` in `src/constant/api.ts` (default: `http://20.81.84.111`). Use the same base for login, logout, and all other endpoints (e.g. `http://192.168.100.210:8000` if your backend runs there).
 - **Auth** — After login, the app calls `setAuthToken(response.bearer_token)` so every subsequent request (repo-process, private-repo-ssh, zip-process, audit-tiered) includes the `Authorization: Bearer <token>` header.
+- **Module resolution alias** — The Vite config maps `@` to `src`, so you can import modules like `@/app/components/LandingPage` instead of long relative paths.
 
 ## License
 
