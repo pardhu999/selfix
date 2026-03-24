@@ -88,6 +88,15 @@ export function ZipFileProcessingModule() {
 
   const handleBrowse = () => inputRef.current?.click();
 
+  const handleReset = () => {
+    setResult(null);
+    setFile(null);
+    setError(null);
+    setStepIndex(0);
+    setProgress(0);
+    setProcessingLevel("medium");
+  };
+
   const handleStart = async () => {
     if (!file) {
       setError("Please upload a .zip file first.");
@@ -156,12 +165,13 @@ export function ZipFileProcessingModule() {
         </p>
 
         <div
-          onDrop={handleDrop}
-          onDragOver={handleDragOver}
-          onDragLeave={handleDragLeave}
-          onClick={handleBrowse}
+          onDrop={loading ? undefined : handleDrop}
+          onDragOver={loading ? undefined : handleDragOver}
+          onDragLeave={loading ? undefined : handleDragLeave}
+          onClick={loading ? undefined : handleBrowse}
           className={`
-            border-2 border-dashed rounded-xl p-10 flex flex-col items-center justify-center cursor-pointer transition-colors
+            border-2 border-dashed rounded-xl p-10 flex flex-col items-center justify-center transition-colors
+            ${loading ? "cursor-not-allowed opacity-60" : "cursor-pointer"}
             ${isDragging ? "border-[#0f7c41] bg-[#0f7c41]/5" : "border-gray-200 hover:border-[#0f7c41]/50 hover:bg-gray-50/50"}
             ${file ? "bg-[#0f7c41]/5 border-[#0f7c41]/40" : ""}
           `}
@@ -188,7 +198,8 @@ export function ZipFileProcessingModule() {
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); handleBrowse(); }}
-            className="px-5 py-2.5 rounded-xl font-['Poppins',sans-serif] font-medium text-white text-sm transition-colors hover:opacity-90"
+            disabled={loading}
+            className="px-5 py-2.5 rounded-xl font-['Poppins',sans-serif] font-medium text-white text-sm transition-colors hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
             style={{ background: COLOR }}
           >
             Select File
@@ -270,6 +281,15 @@ export function ZipFileProcessingModule() {
         )}
         {result && !error && (
           <>
+            <div className="mt-3 flex justify-end">
+              <button
+                type="button"
+                onClick={handleReset}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-gray-200 bg-white text-sm font-['Inter',sans-serif] font-medium text-[#0f1629] hover:bg-gray-50 transition-colors"
+              >
+                ↩ Process Another File
+              </button>
+            </div>
             <div className="mt-4 rounded-xl border border-emerald-100 bg-emerald-50/80 px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
               <div className="flex items-start gap-3">
                 <div className="mt-0.5 flex h-8 w-8 items-center justify-center rounded-full bg-emerald-500 text-white">

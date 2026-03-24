@@ -802,7 +802,18 @@ export function Dashboard() {
               </p>
             )}
             {repoResult && !repoError && (
-              <div className="mt-4 rounded-xl border border-emerald-100 bg-emerald-50/80 px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+              <div className="mt-4 mb-2">
+                <button
+                  type="button"
+                  onClick={resetRepoForm}
+                  className="px-4 py-2 rounded-xl font-['Poppins',sans-serif] font-medium text-sm border border-gray-300 bg-white text-[#0f1629] hover:bg-gray-50 transition-colors"
+                >
+                  ← Process Another Repository
+                </button>
+              </div>
+            )}
+            {repoResult && !repoError && (
+              <div className="mt-2 rounded-xl border border-emerald-100 bg-emerald-50/80 px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
                 <div className="flex items-start gap-3">
                   <div className="mt-0.5 flex h-8 w-8 items-center justify-center rounded-full bg-emerald-500 text-white">
                     <CheckCircle2 size={18} />

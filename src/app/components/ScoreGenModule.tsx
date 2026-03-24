@@ -65,6 +65,13 @@ export function ScoreGenModule() {
 
   const handleDragLeave = () => setIsDragging(false);
 
+  const handleReset = () => {
+    setFile(null);
+    setResult(null);
+    setError(null);
+    setSeverity("medium");
+  };
+
   const handleStart = async () => {
     if (!file) {
       setError("Please upload a .zip file first.");
@@ -105,11 +112,15 @@ export function ScoreGenModule() {
         </div>
 
         <div
-          onClick={handleBrowse}
-          onDrop={handleDrop}
-          onDragOver={handleDragOver}
-          onDragLeave={handleDragLeave}
-          className={`border-2 border-dashed rounded-2xl py-10 px-4 flex flex-col items-center justify-center text-center cursor-pointer transition-colors ${
+          onClick={loading ? undefined : handleBrowse}
+          onDrop={loading ? undefined : handleDrop}
+          onDragOver={loading ? undefined : handleDragOver}
+          onDragLeave={loading ? undefined : handleDragLeave}
+          className={`border-2 border-dashed rounded-2xl py-10 px-4 flex flex-col items-center justify-center text-center transition-colors ${
+            loading
+              ? "cursor-not-allowed opacity-60"
+              : "cursor-pointer"
+          } ${
             isDragging
               ? "border-[#0f7c41] bg-[#0f7c41]/5"
               : "border-gray-200 bg-slate-50/60 hover:border-[#0f7c41]/50 hover:bg-gray-50"
@@ -162,6 +173,15 @@ export function ScoreGenModule() {
 
         {result && !error && (
           <>
+            <div className="mt-4 flex justify-start">
+              <button
+                type="button"
+                onClick={handleReset}
+                className="px-4 py-2 rounded-xl font-['Poppins',sans-serif] font-medium text-sm border border-gray-300 bg-white text-[#0f1629] hover:bg-gray-50 transition-colors"
+              >
+                ← Analyze Another File
+              </button>
+            </div>
             {result.download_url && (
               <div className="mt-4 rounded-xl border border-emerald-100 bg-emerald-50/80 px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
                 <div className="flex items-start gap-3">
