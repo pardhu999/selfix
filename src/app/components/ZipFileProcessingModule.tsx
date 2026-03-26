@@ -1,6 +1,6 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef } from "react";
 import { Wrench, Upload, Zap, Activity, Target, Sparkles, Check, CheckCircle2, BarChart3, TrendingUp } from "lucide-react";
-import { zipProcess, type ZipProcessResponse, type ZipProcessParams } from "../../constant/api";
+import { type ZipProcessResponse } from "../../constant/api";
 
 const COLOR = "#0f7c41";
 
@@ -39,16 +39,68 @@ const PROCESSING_STEPS = [
   "Generate report",
 ];
 
-export function ZipFileProcessingModule() {
-  const [processingLevel, setProcessingLevel] = useState<"low" | "medium" | "high">("medium");
-  const [file, setFile] = useState<File | null>(null);
+export interface ZipFileProcessingModuleProps {
+  processingLevel: "low" | "medium" | "high";
+  setProcessingLevel: (v: "low" | "medium" | "high") => void;
+  file: File | null;
+  setFile: (f: File | null) => void;
+  loading: boolean;
+  error: string | null;
+  setError: (e: string | null) => void;
+  result: ZipProcessResponse | null;
+  stepIndex: number;
+  progress: number;
+  onStart: () => Promise<void> | void;
+  onReset: () => void;
+}
+
+export function ZipFileProcessingModule({
+  processingLevel,
+  setProcessingLevel,
+  file,
+  setFile,
+  loading,
+  error,
+  setError,
+  result,
+  stepIndex,
+  progress,
+  onStart,
+  onReset,
+}: ZipFileProcessingModuleProps) {
   const [isDragging, setIsDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<ZipProcessResponse | null>(null);
-  const [stepIndex, setStepIndex] = useState(0);
-  const [progress, setProgress] = useState(0);
+  const [showAllFixes, setShowAllFixes] = useState(false);
+
+  type FixAppliedItem = { file: string; status: string; issues: number };
+
+  const normalizeFixedFilePath = (rawPath: string) => {
+    // Backend often returns: /tmp/<id>/extracted/<project>/...
+    // Show the important part only (e.g. src/lib/Footer.tsx).
+    const unix = rawPath.replace(/\\/g, "/");
+    const extractedIdx = unix.indexOf("/extracted/");
+    const trimmed = extractedIdx >= 0 ? unix.slice(extractedIdx + "/extracted/".length) : unix;
+    // Avoid showing very long temp directory prefixes.
+    return trimmed.length > 120 ? `...${trimmed.slice(-117)}` : trimmed;
+  };
+
+  const extractFixesApplied = (): FixAppliedItem[] => {
+    if (!result) return [];
+    const raw = (result.results as unknown as { auto_fix?: { fixes_applied?: unknown } })?.auto_fix?.fixes_applied;
+    if (!Array.isArray(raw)) return [];
+
+    const items: FixAppliedItem[] = [];
+    for (const entry of raw) {
+      if (!entry || typeof entry !== "object") continue;
+      const e = entry as Record<string, unknown>;
+      const file = typeof e.file === "string" ? e.file : null;
+      const status = typeof e.status === "string" ? e.status : null;
+      const issues = typeof e.issues === "number" ? e.issues : typeof e.issues === "string" ? Number(e.issues) : null;
+      if (!file || !status || issues == null || Number.isNaN(issues)) continue;
+      items.push({ file, status, issues });
+    }
+    return items;
+  };
 
   const validateAndSetFile = (f: File | null | undefined) => {
     if (!f) return;
@@ -89,69 +141,8 @@ export function ZipFileProcessingModule() {
   const handleBrowse = () => inputRef.current?.click();
 
   const handleReset = () => {
-    setResult(null);
-    setFile(null);
-    setError(null);
-    setStepIndex(0);
-    setProgress(0);
-    setProcessingLevel("medium");
+    onReset();
   };
-
-  const handleStart = async () => {
-    if (!file) {
-      setError("Please upload a .zip file first.");
-      return;
-    }
-
-    if (file.size === 0) {
-      setError("ZIP file is empty. Please upload a non-empty archive.");
-      setFile(null);
-      return;
-    }
-
-    const params: ZipProcessParams = {
-      auto_fix: true,
-      organize: true,
-      include_audit: true,
-      fix_severity:
-        processingLevel === "high" ? "high" : processingLevel === "low" ? "low" : "medium",
-      use_enhanced: true,
-    };
-
-    setError(null);
-    setResult(null);
-    setStepIndex(0);
-    setProgress(5);
-    setLoading(true);
-    try {
-      const res = await zipProcess(file, params);
-      setResult(res);
-      setProgress(100);
-      setStepIndex(PROCESSING_STEPS.length - 1);
-    } catch (err) {
-      const message = err instanceof Error ? err.message : "ZIP processing failed.";
-      setError(message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    if (!loading) return;
-
-    const id = window.setInterval(() => {
-      setStepIndex((prev) => {
-        if (prev >= PROCESSING_STEPS.length - 1) return prev;
-        return prev + 1;
-      });
-      setProgress((prev) => {
-        if (prev >= 90) return prev;
-        return prev + 10;
-      });
-    }, 1200);
-
-    return () => window.clearInterval(id);
-  }, [loading]);
 
   return (
     <div className="space-y-8">
@@ -224,6 +215,7 @@ export function ZipFileProcessingModule() {
                 key={opt.id}
                 type="button"
                 onClick={() => setProcessingLevel(opt.id)}
+                disabled={loading}
                 className={`text-left p-5 rounded-xl border-2 transition-all bg-white ${
                   isSelected
                     ? "border-[#2563eb] bg-[#2563eb]/5"
@@ -266,7 +258,7 @@ export function ZipFileProcessingModule() {
       <div className="w-full">
         <button
           type="button"
-          onClick={() => void handleStart()}
+          onClick={() => void onStart()}
           disabled={loading || !file}
           className="flex w-full items-center justify-center gap-2 py-3 rounded-2xl font-['Poppins',sans-serif] font-semibold text-white text-base shadow-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
           style={{ background: COLOR }}
@@ -421,6 +413,80 @@ export function ZipFileProcessingModule() {
                 )}
               </div>
             )}
+
+            {/* Fixes Applied Summary */}
+            {(() => {
+              const fixes = extractFixesApplied();
+              if (!fixes.length) return null;
+
+              const totalIssues = fixes.reduce((sum, f) => sum + (Number(f.issues) || 0), 0);
+              const byStatus = fixes.reduce(
+                (acc, f) => {
+                  acc[f.status] = (acc[f.status] ?? 0) + 1;
+                  return acc;
+                },
+                {} as Record<string, number>
+              );
+
+              const sorted = [...fixes].sort((a, b) => (b.issues || 0) - (a.issues || 0));
+              const visible = showAllFixes ? sorted : sorted.slice(0, 8);
+
+              return (
+                <div className="mt-6 bg-white border border-gray-100 rounded-xl p-5 font-['Inter',sans-serif]">
+                  <div className="flex items-center gap-2 mb-4">
+                    <div className="w-9 h-9 rounded-lg bg-[#0f7c41]/10 flex items-center justify-center text-[#0f7c41]">
+                      <Wrench size={18} />
+                    </div>
+                    <h3 className="font-['Poppins',sans-serif] font-semibold text-[#0f1629] text-base">
+                      Fixes Applied
+                    </h3>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+                    <div className="text-sm text-slate-700">
+                      Fixed <span className="font-mono">{fixes.length}</span> files ·{" "}
+                      <span className="font-mono">{totalIssues}</span> issues addressed
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {Object.entries(byStatus).map(([status, count]) => (
+                        <span key={status} className="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                          {status}: <span className="font-mono">{count}</span>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    {visible.map((f, idx) => (
+                      <div key={`${f.file}-${idx}`} className="flex items-start justify-between gap-3 text-sm">
+                        <div className="min-w-0">
+                          <p className="font-medium text-slate-900 break-all">
+                            {normalizeFixedFilePath(f.file)}
+                          </p>
+                          <p className="text-xs text-[#64748b]">
+                            Status: <span className="font-medium capitalize">{f.status}</span>
+                          </p>
+                        </div>
+                        <div className="shrink-0 text-right">
+                          <div className="text-xs text-[#64748b]">Issues</div>
+                          <div className="font-mono font-semibold text-slate-900">{f.issues}</div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {sorted.length > 8 && (
+                    <button
+                      type="button"
+                      className="mt-4 w-full sm:w-auto px-4 py-2 rounded-lg border border-gray-200 bg-white text-sm font-['Inter',sans-serif] font-medium text-[#0f1629] hover:bg-gray-50 transition-colors"
+                      onClick={() => setShowAllFixes((p) => !p)}
+                    >
+                      {showAllFixes ? "Show fewer fixes" : `Show all ${sorted.length} fixes`}
+                    </button>
+                  )}
+                </div>
+              );
+            })()}
           </>
         )}
       </div>

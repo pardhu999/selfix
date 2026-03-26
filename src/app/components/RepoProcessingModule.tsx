@@ -79,6 +79,7 @@ export function RepoProcessingModule({
   const [gitUsername, setGitUsername] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   // Audit severity info
   const auditInfo: Record<"high" | "medium" | "low", { useCase: string; time: string; tests: string }> = {
@@ -129,6 +130,19 @@ export function RepoProcessingModule({
     return true;
   };
 
+  const parseFieldError = (message: string): { field: string | null; msg: string } => {
+    const lower = message.toLowerCase();
+    if (lower.includes("repository not found") || lower.includes("repo not found") || lower.includes("could not find repository") || lower.includes("repository url") || lower.includes("invalid url") || lower.includes("not a valid") || lower.includes("clone") || lower.includes("does not exist"))
+      return { field: "repoUrl", msg: message };
+    if (lower.includes("branch") && (lower.includes("not found") || lower.includes("does not exist") || lower.includes("invalid")))
+      return { field: "branch", msg: message };
+    if (lower.includes("token") || lower.includes("unauthorized") || lower.includes("authentication") || lower.includes("403") || lower.includes("401") || lower.includes("bad credentials"))
+      return { field: "accessToken", msg: message };
+    if (lower.includes("ssh") || lower.includes("private key") || lower.includes("key"))
+      return { field: "sshKey", msg: message };
+    return { field: null, msg: message };
+  };
+
   const handleSubmit = async () => {
     if (!isFormValid()) {
       setError("Please fill in all required repository details.");
@@ -136,6 +150,7 @@ export function RepoProcessingModule({
     }
 
     setError(null);
+    setFieldErrors({});
     setLoading(true);
 
     const url = (repoUrl.trim() || sshUrl.trim()).trim();
@@ -196,7 +211,13 @@ export function RepoProcessingModule({
       setError(null);
     } catch (err) {
       const message = err instanceof Error ? err.message : "Repo process request failed.";
-      setError(message);
+      const { field, msg } = parseFieldError(message);
+      if (field) {
+        setFieldErrors({ [field]: msg });
+        setError(null);
+      } else {
+        setError(msg);
+      }
       throw err;
     } finally {
       setLoading(false);
@@ -264,13 +285,18 @@ export function RepoProcessingModule({
                 <input
                   type="url"
                   value={repoUrl}
-                  onChange={(e) => setRepoUrl(e.target.value)}
+                  onChange={(e) => { setRepoUrl(e.target.value); if (fieldErrors.repoUrl) setFieldErrors(p => ({ ...p, repoUrl: "" })); }}
                   placeholder="https://github.com/user/repo"
                   disabled={disabled}
-                  className="w-full pl-10 pr-4 py-3 border border-gray-200 bg-[#f9fafb] text-[#0f1629] placeholder:text-[#b4bfcc] font-mono text-sm focus:outline-none focus:ring-2 focus:border-transparent transition-all disabled:opacity-50"
+                  className={`w-full pl-10 pr-4 py-3 border bg-[#f9fafb] text-[#0f1629] placeholder:text-[#b4bfcc] font-mono text-sm focus:outline-none focus:ring-2 focus:border-transparent transition-all disabled:opacity-50 ${fieldErrors.repoUrl ? "border-red-400" : "border-gray-200"}`}
                   style={{ borderRadius: "8px", "--tw-ring-color": `${color}33` } as React.CSSProperties}
                 />
               </div>
+              {fieldErrors.repoUrl && (
+                <p className="text-[12px] text-red-600 mt-1.5 font-['Inter',sans-serif] flex items-center gap-1">
+                  <span>⚠</span> {fieldErrors.repoUrl}
+                </p>
+              )}
             </div>
             
             <div>
@@ -304,13 +330,18 @@ export function RepoProcessingModule({
                 <input
                   type="password"
                   value={accessToken}
-                  onChange={(e) => setAccessToken(e.target.value)}
+                  onChange={(e) => { setAccessToken(e.target.value); if (fieldErrors.accessToken) setFieldErrors(p => ({ ...p, accessToken: "" })); }}
                   placeholder="ghp_xxxxxxxxxxxxxxxxxxxx"
                   disabled={disabled}
-                  className="w-full pl-10 pr-4 py-3 border border-gray-200 bg-[#f9fafb] text-[#0f1629] placeholder:text-[#b4bfcc] font-mono text-sm focus:outline-none focus:ring-2 focus:border-transparent transition-all disabled:opacity-50"
+                  className={`w-full pl-10 pr-4 py-3 border bg-[#f9fafb] text-[#0f1629] placeholder:text-[#b4bfcc] font-mono text-sm focus:outline-none focus:ring-2 focus:border-transparent transition-all disabled:opacity-50 ${fieldErrors.accessToken ? "border-red-400" : "border-gray-200"}`}
                   style={{ borderRadius: "8px", "--tw-ring-color": `${color}33` } as React.CSSProperties}
                 />
               </div>
+              {fieldErrors.accessToken && (
+                <p className="text-[12px] text-red-600 mt-1.5 font-['Inter',sans-serif] flex items-center gap-1">
+                  <span>⚠</span> {fieldErrors.accessToken}
+                </p>
+              )}
               <p className="text-[11px] text-[#94a3b8] mt-1.5 font-['Inter',sans-serif]">
                 For private repositories or rate limit increases
               </p>
@@ -329,6 +360,11 @@ export function RepoProcessingModule({
                 className="w-full px-4 py-3 border border-gray-200 bg-[#f9fafb] text-[#0f1629] placeholder:text-[#b4bfcc] font-['Inter',sans-serif] text-sm focus:outline-none focus:ring-2 focus:border-transparent transition-all disabled:opacity-50"
                 style={{ borderRadius: "8px", "--tw-ring-color": `${color}33` } as React.CSSProperties}
               />
+              {fieldErrors.branch && (
+                <p className="text-[12px] text-red-600 mt-1.5 font-['Inter',sans-serif] flex items-center gap-1">
+                  <span>⚠</span> {fieldErrors.branch}
+                </p>
+              )}
             </div>
           </div>
         )}
@@ -347,13 +383,18 @@ export function RepoProcessingModule({
                 <input
                   type="text"
                   value={repoUrl}
-                  onChange={(e) => setRepoUrl(e.target.value)}
+                  onChange={(e) => { setRepoUrl(e.target.value); if (fieldErrors.repoUrl) setFieldErrors(p => ({ ...p, repoUrl: "" })); }}
                   placeholder="https://github.com/user/repo or git@github.com:user/repo.git"
                   disabled={disabled}
-                  className="w-full pl-10 pr-4 py-3 border border-gray-200 bg-[#f9fafb] text-[#0f1629] placeholder:text-[#b4bfcc] font-mono text-sm focus:outline-none focus:ring-2 focus:border-transparent transition-all disabled:opacity-50"
+                  className={`w-full pl-10 pr-4 py-3 border bg-[#f9fafb] text-[#0f1629] placeholder:text-[#b4bfcc] font-mono text-sm focus:outline-none focus:ring-2 focus:border-transparent transition-all disabled:opacity-50 ${fieldErrors.repoUrl ? "border-red-400" : "border-gray-200"}`}
                   style={{ borderRadius: "8px", "--tw-ring-color": `${color}33` } as React.CSSProperties}
                 />
               </div>
+              {fieldErrors.repoUrl && (
+                <p className="text-[12px] text-red-600 mt-1.5 font-['Inter',sans-serif] flex items-center gap-1">
+                  <span>⚠</span> {fieldErrors.repoUrl}
+                </p>
+              )}
             </div>
             <div>
               <p className="text-[11px] uppercase tracking-[1px] text-[#94a3b8] mb-2 font-['Inter',sans-serif]" style={{ fontWeight: 600 }}>
@@ -399,10 +440,10 @@ export function RepoProcessingModule({
                   <input
                     type={showToken ? "text" : "password"}
                     value={accessToken}
-                    onChange={(e) => setAccessToken(e.target.value)}
+                    onChange={(e) => { setAccessToken(e.target.value); if (fieldErrors.accessToken) setFieldErrors(p => ({ ...p, accessToken: "" })); }}
                     placeholder="ghp_xxxxxxxxxxxx or glpat-xxxxxxxxxxxx"
                     disabled={disabled}
-                    className="w-full px-4 py-3 pr-10 border border-gray-200 bg-[#f9fafb] text-[#0f1629] placeholder:text-[#b4bfcc] font-mono text-sm focus:outline-none focus:ring-2 focus:border-transparent transition-all disabled:opacity-50"
+                    className={`w-full px-4 py-3 pr-10 border bg-[#f9fafb] text-[#0f1629] placeholder:text-[#b4bfcc] font-mono text-sm focus:outline-none focus:ring-2 focus:border-transparent transition-all disabled:opacity-50 ${fieldErrors.accessToken ? "border-red-400" : "border-gray-200"}`}
                     style={{ borderRadius: "8px", "--tw-ring-color": `${color}33` } as React.CSSProperties}
                   />
                   <button
@@ -413,6 +454,11 @@ export function RepoProcessingModule({
                     {showToken ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
                 </div>
+                {fieldErrors.accessToken && (
+                  <p className="text-[12px] text-red-600 mt-1.5 font-['Inter',sans-serif] flex items-center gap-1">
+                    <span>⚠</span> {fieldErrors.accessToken}
+                  </p>
+                )}
               </div>
             )}
             {authMethod === "ssh" && (
@@ -423,13 +469,18 @@ export function RepoProcessingModule({
                   </label>
                   <textarea
                     value={sshKeyContent}
-                    onChange={(e) => setSshKeyContent(e.target.value)}
+                    onChange={(e) => { setSshKeyContent(e.target.value); if (fieldErrors.sshKey) setFieldErrors(p => ({ ...p, sshKey: "" })); }}
                     placeholder={"-----BEGIN OPENSSH PRIVATE KEY-----\n...\n-----END OPENSSH PRIVATE KEY-----"}
                     disabled={disabled}
                     rows={5}
-                    className="w-full px-4 py-3 border border-gray-200 bg-[#f9fafb] text-[#0f1629] placeholder:text-[#b4bfcc] font-mono text-xs focus:outline-none focus:ring-2 focus:border-transparent transition-all disabled:opacity-50 resize-y"
+                    className={`w-full px-4 py-3 border bg-[#f9fafb] text-[#0f1629] placeholder:text-[#b4bfcc] font-mono text-xs focus:outline-none focus:ring-2 focus:border-transparent transition-all disabled:opacity-50 resize-y ${fieldErrors.sshKey ? "border-red-400" : "border-gray-200"}`}
                     style={{ borderRadius: "8px", "--tw-ring-color": `${color}33` } as React.CSSProperties}
                   />
+                  {fieldErrors.sshKey && (
+                    <p className="text-[12px] text-red-600 mt-1.5 font-['Inter',sans-serif] flex items-center gap-1">
+                      <span>⚠</span> {fieldErrors.sshKey}
+                    </p>
+                  )}
                   <p className="text-[11px] text-[#94a3b8] mt-1.5 font-['Inter',sans-serif]">
                     Paste your private key (PEM format). Used locally and never stored.
                   </p>
@@ -463,6 +514,11 @@ export function RepoProcessingModule({
                 className="w-full px-4 py-3 border border-gray-200 bg-[#f9fafb] text-[#0f1629] placeholder:text-[#b4bfcc] font-['Inter',sans-serif] text-sm focus:outline-none focus:ring-2 focus:border-transparent transition-all disabled:opacity-50"
                 style={{ borderRadius: "8px", "--tw-ring-color": `${color}33` } as React.CSSProperties}
               />
+              {fieldErrors.branch && (
+                <p className="text-[12px] text-red-600 mt-1.5 font-['Inter',sans-serif] flex items-center gap-1">
+                  <span>⚠</span> {fieldErrors.branch}
+                </p>
+              )}
             </div>
           </div>
         )}

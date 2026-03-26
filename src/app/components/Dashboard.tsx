@@ -7,10 +7,15 @@ import { GitBranch, Wrench, BarChart3, Sparkles, CheckCircle2, Link2, Lock, Key,
 import {
   repoProcess,
   privateRepoSsh,
+  zipProcess,
+  auditTiered,
   type RepoProcessParams,
   type RepoProcessResponse,
   type PrivateRepoSshParams,
   type PrivateRepoSshResponse,
+  type ZipProcessParams,
+  type ZipProcessResponse,
+  type AuditTieredResponse,
 } from "../../constant/api";
 
 type DashboardPanel = "repository" | "zip" | "scoregen";
@@ -78,6 +83,26 @@ export function Dashboard() {
   const [repoStepIndex, setRepoStepIndex] = useState(0);
   const [repoProgress, setRepoProgress] = useState(0);
   const [showTargetBranchHint, setShowTargetBranchHint] = useState(false);
+  const [showAllRepoFixes, setShowAllRepoFixes] = useState(false);
+
+  // ZIP panel animation is only a client-side preview; keep constant in sync with ZipFileProcessingModule.
+  const ZIP_PROCESSING_STEPS_LENGTH = 5;
+
+  // ─── ZIP File Processing (persist across panel switching) ──────────────────
+  const [zipProcessingLevel, setZipProcessingLevel] = useState<"low" | "medium" | "high">("medium");
+  const [zipFile, setZipFile] = useState<File | null>(null);
+  const [zipLoading, setZipLoading] = useState(false);
+  const [zipError, setZipError] = useState<string | null>(null);
+  const [zipResult, setZipResult] = useState<ZipProcessResponse | null>(null);
+  const [zipStepIndex, setZipStepIndex] = useState(0);
+  const [zipProgress, setZipProgress] = useState(0);
+
+  // ─── Score Generator (persist across panel switching) ──────────────────────
+  const [scoreSeverity, setScoreSeverity] = useState<"high" | "medium" | "low">("medium");
+  const [scoreFile, setScoreFile] = useState<File | null>(null);
+  const [scoreLoading, setScoreLoading] = useState(false);
+  const [scoreError, setScoreError] = useState<string | null>(null);
+  const [scoreResult, setScoreResult] = useState<AuditTieredResponse | null>(null);
 
   const displayName = user?.name || (user?.email ? user.email.split("@")[0] : "User");
 
@@ -135,12 +160,51 @@ export function Dashboard() {
     setTargetBranch("");
     setRepoError(null);
     setRepoResult(null);
+    setShowAllRepoFixes(false);
   };
 
   const handleChangeRepoType = (type: "public" | "private") => {
     setRepoType(type);
     resetRepoForm();
   };
+
+  type FixAppliedItem = { file: string; status: string; issues: number };
+
+  const normalizeRepoFixedFilePath = (rawPath: string): string => {
+    const unix = rawPath.replace(/\\/g, "/");
+    const extractedIdx = unix.indexOf("/extracted/");
+    if (extractedIdx >= 0) {
+      const after = unix.slice(extractedIdx + "/extracted/".length);
+      return after.length > 120 ? `...${after.slice(-117)}` : after;
+    }
+    const srcIdx = unix.indexOf("/src/");
+    if (srcIdx >= 0) {
+      const fromSrc = unix.slice(srcIdx + 1); // keep "src/..."
+      return fromSrc.length > 120 ? `...${fromSrc.slice(-117)}` : fromSrc;
+    }
+    return unix.length > 120 ? `...${unix.slice(-117)}` : unix;
+  };
+
+  const extractRepoFixesApplied = (res: RepoProcessResponse | PrivateRepoSshResponse | null): FixAppliedItem[] => {
+    if (!res) return [];
+    const raw = (res as unknown as { results?: { auto_fix?: { fixes_applied?: unknown } } }).results?.auto_fix?.fixes_applied;
+    if (!Array.isArray(raw)) return [];
+
+    const items: FixAppliedItem[] = [];
+    for (const entry of raw) {
+      if (!entry || typeof entry !== "object") continue;
+      const e = entry as Record<string, unknown>;
+      const file = typeof e.file === "string" ? e.file : null;
+      const status = typeof e.status === "string" ? e.status : null;
+      const issues =
+        typeof e.issues === "number" ? e.issues : typeof e.issues === "string" ? Number(e.issues) : null;
+      if (!file || !status || issues == null || Number.isNaN(issues)) continue;
+      items.push({ file, status, issues });
+    }
+    return items;
+  };
+
+  const repoFixes = extractRepoFixesApplied(repoResult);
 
   const handleStartRepositoryProcessing = async () => {
     const trimmedRepoUrl = repoUrl.trim();
@@ -249,6 +313,81 @@ export function Dashboard() {
     }
   };
 
+  const resetZipModule = () => {
+    setZipFile(null);
+    setZipResult(null);
+    setZipError(null);
+    setZipStepIndex(0);
+    setZipProgress(0);
+    setZipProcessingLevel("medium");
+    setZipLoading(false);
+  };
+
+  const handleStartZipProcessing = async () => {
+    if (!zipFile) {
+      setZipError("Please upload a .zip file first.");
+      return;
+    }
+    if (zipFile.size === 0) {
+      setZipError("ZIP file is empty. Please upload a non-empty archive.");
+      setZipFile(null);
+      return;
+    }
+
+    const params: ZipProcessParams = {
+      auto_fix: true,
+      organize: true,
+      include_audit: true,
+      fix_severity: zipProcessingLevel === "high" ? "high" : zipProcessingLevel === "low" ? "low" : "medium",
+      use_enhanced: true,
+    };
+
+    setZipError(null);
+    setZipResult(null);
+    setZipStepIndex(0);
+    setZipProgress(5);
+    setZipLoading(true);
+    try {
+      const res = await zipProcess(zipFile, params);
+      setZipResult(res);
+      setZipProgress(100);
+      setZipStepIndex(ZIP_PROCESSING_STEPS_LENGTH - 1);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "ZIP processing failed.";
+      setZipError(message);
+    } finally {
+      setZipLoading(false);
+    }
+  };
+
+  const resetScoreGen = () => {
+    setScoreFile(null);
+    setScoreResult(null);
+    setScoreError(null);
+    setScoreSeverity("medium");
+    setScoreLoading(false);
+  };
+
+  const handleStartScoreGen = async () => {
+    if (!scoreFile) {
+      setScoreError("Please upload a .zip file first.");
+      return;
+    }
+
+    setScoreError(null);
+    setScoreResult(null);
+    setScoreLoading(true);
+    try {
+      const res = await auditTiered(scoreFile, scoreSeverity);
+      setScoreResult(res);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Score generation failed.";
+      setScoreError(message);
+    } finally {
+      setScoreLoading(false);
+    }
+  };
+
   // Simple client-side animation for processing steps/progress bar
   useEffect(() => {
     if (!repoLoading) return;
@@ -266,6 +405,25 @@ export function Dashboard() {
 
     return () => window.clearInterval(interval);
   }, [repoLoading, repoProcessingSteps.length]);
+
+  // Client-side preview animation for ZIP steps/progress.
+  // This should continue even if the user switches sidebar panels.
+  useEffect(() => {
+    if (!zipLoading) return;
+
+    const interval = window.setInterval(() => {
+      setZipStepIndex((prev) => {
+        if (prev >= ZIP_PROCESSING_STEPS_LENGTH - 1) return prev;
+        return prev + 1;
+      });
+      setZipProgress((prev) => {
+        if (prev >= 90) return prev;
+        return prev + 10;
+      });
+    }, 1200);
+
+    return () => window.clearInterval(interval);
+  }, [zipLoading, ZIP_PROCESSING_STEPS_LENGTH]);
 
   // Page title and icon for header (screenshot style: icon in rounded green box + title)
   const headerTitle =
@@ -388,9 +546,33 @@ export function Dashboard() {
 
         <main className="flex-1 p-6 overflow-auto">
           {activePanel === "zip" ? (
-            <ZipFileProcessingModule />
+            <ZipFileProcessingModule
+              processingLevel={zipProcessingLevel}
+              setProcessingLevel={setZipProcessingLevel}
+              file={zipFile}
+              setFile={setZipFile}
+              loading={zipLoading}
+              error={zipError}
+              setError={setZipError}
+              result={zipResult}
+              stepIndex={zipStepIndex}
+              progress={zipProgress}
+              onStart={() => void handleStartZipProcessing()}
+              onReset={resetZipModule}
+            />
           ) : activePanel === "scoregen" ? (
-            <ScoreGenModule />
+            <ScoreGenModule
+              severity={scoreSeverity}
+              setSeverity={setScoreSeverity}
+              file={scoreFile}
+              setFile={setScoreFile}
+              loading={scoreLoading}
+              error={scoreError}
+              result={scoreResult}
+              onStart={() => void handleStartScoreGen()}
+              onReset={resetScoreGen}
+              setError={setScoreError}
+            />
           ) : (
             <>
 
@@ -1019,6 +1201,79 @@ export function Dashboard() {
                         </div>
                       )}
                     </div>
+                  </div>
+                )}
+
+                {/* Fixes Applied (from backend auto_fix.fixes_applied) */}
+                {repoFixes.length > 0 && (
+                  <div className="bg-white border border-gray-100 rounded-xl p-5 md:col-span-1">
+                    <div className="flex items-center gap-2 mb-4">
+                      <div className="w-9 h-9 rounded-lg bg-[#0f7c41]/10 flex items-center justify-center text-[#0f7c41]">
+                        <Wrench size={18} />
+                      </div>
+                      <h3 className="font-['Poppins',sans-serif] font-semibold text-[#0f1629] text-base">
+                        Fixes Applied
+                      </h3>
+                    </div>
+
+                    {(() => {
+                      const sorted = [...repoFixes].sort((a, b) => (b.issues || 0) - (a.issues || 0));
+                      const totalIssues = sorted.reduce((sum, f) => sum + (Number(f.issues) || 0), 0);
+                      const byStatus = sorted.reduce(
+                        (acc, f) => {
+                          acc[f.status] = (acc[f.status] ?? 0) + 1;
+                          return acc;
+                        },
+                        {} as Record<string, number>
+                      );
+                      const visible = showAllRepoFixes ? sorted : sorted.slice(0, 8);
+
+                      return (
+                        <>
+                          <div className="text-sm text-slate-700 mb-4">
+                            Fixed <span className="font-mono">{sorted.length}</span> files ·{" "}
+                            <span className="font-mono">{totalIssues}</span> issues addressed
+                          </div>
+
+                          <div className="flex flex-wrap gap-2 mb-4">
+                            {Object.entries(byStatus).map(([status, count]) => (
+                              <span key={status} className="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                                {status}: <span className="font-mono">{count}</span>
+                              </span>
+                            ))}
+                          </div>
+
+                          <div className="space-y-2">
+                            {visible.map((f, idx) => (
+                              <div key={`${f.file}-${idx}`} className="flex items-start justify-between gap-3 text-sm">
+                                <div className="min-w-0">
+                                  <p className="font-medium text-slate-900 break-all">
+                                    {normalizeRepoFixedFilePath(f.file)}
+                                  </p>
+                                  <p className="text-xs text-[#64748b]">
+                                    Status: <span className="font-medium capitalize">{f.status}</span>
+                                  </p>
+                                </div>
+                                <div className="shrink-0 text-right">
+                                  <div className="text-xs text-[#64748b]">Issues</div>
+                                  <div className="font-mono font-semibold text-slate-900">{f.issues}</div>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+
+                          {sorted.length > 8 && (
+                            <button
+                              type="button"
+                              className="mt-4 w-full px-4 py-2 rounded-lg border border-gray-200 bg-white text-sm font-['Inter',sans-serif] font-medium text-[#0f1629] hover:bg-gray-50 transition-colors"
+                              onClick={() => setShowAllRepoFixes((p) => !p)}
+                            >
+                              {showAllRepoFixes ? "Show fewer fixes" : `Show all ${sorted.length} fixes`}
+                            </button>
+                          )}
+                        </>
+                      );
+                    })()}
                   </div>
                 )}
               </div>

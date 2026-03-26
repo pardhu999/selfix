@@ -1,6 +1,6 @@
 import React, { useState, useRef } from "react";
 import { Upload, BarChart3, CheckCircle2 } from "lucide-react";
-import { auditTiered, type AuditTieredResponse, type AuditTieredSeverity } from "../../constant/api";
+import { type AuditTieredResponse } from "../../constant/api";
 
 type SeverityLevel = "high" | "medium" | "low";
 
@@ -30,21 +30,44 @@ const SEVERITY_OPTIONS: {
   },
 ];
 
-export function ScoreGenModule() {
-  const [severity, setSeverity] = useState<SeverityLevel>("medium");
-  const [file, setFile] = useState<File | null>(null);
+export interface ScoreGenModuleProps {
+  severity: SeverityLevel;
+  setSeverity: (v: SeverityLevel) => void;
+  file: File | null;
+  setFile: (f: File | null) => void;
+  loading: boolean;
+  error: string | null;
+  result: AuditTieredResponse | null;
+  onStart: () => Promise<void> | void;
+  onReset: () => void;
+  setError: (e: string | null) => void;
+}
+
+export function ScoreGenModule({
+  severity,
+  setSeverity,
+  file,
+  setFile,
+  loading,
+  error,
+  result,
+  onStart,
+  onReset,
+  setError,
+}: ScoreGenModuleProps) {
   const [isDragging, setIsDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<AuditTieredResponse | null>(null);
 
   const handleBrowse = () => inputRef.current?.click();
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     if (f?.name.toLowerCase().endsWith(".zip")) {
+      setError(null);
       setFile(f);
+    } else if (f) {
+      setError("Only .zip archives are supported.");
+      setFile(null);
     }
     e.target.value = "";
   };
@@ -54,7 +77,11 @@ export function ScoreGenModule() {
     setIsDragging(false);
     const f = e.dataTransfer.files[0];
     if (f?.name.toLowerCase().endsWith(".zip")) {
+      setError(null);
       setFile(f);
+    } else if (f) {
+      setError("Only .zip archives are supported.");
+      setFile(null);
     }
   };
 
@@ -66,31 +93,7 @@ export function ScoreGenModule() {
   const handleDragLeave = () => setIsDragging(false);
 
   const handleReset = () => {
-    setFile(null);
-    setResult(null);
-    setError(null);
-    setSeverity("medium");
-  };
-
-  const handleStart = async () => {
-    if (!file) {
-      setError("Please upload a .zip file first.");
-      return;
-    }
-
-    const sev: AuditTieredSeverity = severity;
-    setError(null);
-    setResult(null);
-    setLoading(true);
-    try {
-      const res = await auditTiered(file, sev);
-      setResult(res);
-    } catch (err) {
-      const message = err instanceof Error ? err.message : "Score generation failed.";
-      setError(message);
-    } finally {
-      setLoading(false);
-    }
+    onReset();
   };
 
   return (
@@ -156,7 +159,7 @@ export function ScoreGenModule() {
         <div className="mt-4 flex justify-end">
           <button
             type="button"
-            onClick={() => void handleStart()}
+            onClick={() => void onStart()}
             disabled={loading || !file}
             className="px-5 py-2.5 rounded-xl font-['Poppins',sans-serif] font-medium text-white text-sm shadow-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
             style={{ background: "#0891b2" }}
@@ -409,6 +412,7 @@ export function ScoreGenModule() {
                 key={opt.id}
                 type="button"
                 onClick={() => setSeverity(opt.id)}
+                disabled={loading}
                 className={`w-full flex items-center gap-4 px-5 py-4 rounded-2xl border transition-colors cursor-pointer ${
                   isActive
                     ? "border-[#0891b2] bg-[#0891b2] text-white"
